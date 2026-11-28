@@ -4,6 +4,7 @@ Run from backend/ with DATABASE_URL set (for example in backend/.env, using the 
 
     python -m app.cli reset-password you@example.com
     python -m app.cli reset-password you@example.com --activate
+    python -m app.cli disable-2fa you@example.com
 
 This is the way back in if the only administrator forgets their password. It signs the account out
 everywhere and writes an audit row.
@@ -19,6 +20,7 @@ from app.db import SessionLocal
 from app.models import User
 from app.services.audit import record_audit
 from app.services.passwords import set_password
+from app.services.twofactor import turn_off
 
 
 def reset_password(email: str, activate: bool) -> int:
@@ -49,13 +51,31 @@ def reset_password(email: str, activate: bool) -> int:
         return 0
 
 
+def disable_two_factor(email: str) -> int:
+    """For someone who lost both their authenticator app and their recovery codes."""
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.email == email.strip().lower()))
+        if user is None:
+            print("No user with that email.", file=sys.stderr)
+            return 1
+        turn_off(db, user)
+        record_audit(db, "totp_disabled_cli", user_id=user.id, entity_type="user", entity_id=str(user.id))
+        db.commit()
+        print(f"Two-factor sign-in turned off for {user.email}. They can set it up again on the Account page.")
+        return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
     reset = sub.add_parser("reset-password", help="set a new password for an account")
     reset.add_argument("email")
     reset.add_argument("--activate", action="store_true", help="also reactivate a deactivated account")
+    off = sub.add_parser("disable-2fa", help="turn off two-factor sign-in for an account (lost app and recovery codes)")
+    off.add_argument("email")
     args = parser.parse_args(argv)
+    if args.command == "disable-2fa":
+        return disable_two_factor(args.email)
     return reset_password(args.email, args.activate)
 
 

@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { Download, Loader2, Upload } from "lucide-react";
 import { useAuth, type User } from "../auth/AuthContext";
+import { TwoFactorCard } from "../components/account/TwoFactorCard";
 import { Field } from "../components/ui/Field";
 import { api, ApiError, downloadFile, setCsrfToken } from "../lib/api";
 import { MIN_PASSWORD_LENGTH } from "../lib/password";
@@ -120,6 +121,8 @@ export default function Account() {
           {busy ? "Saving" : "Change password"}
         </button>
       </form>
+
+      <TwoFactorCard />
 
       <div className="glass mt-6 w-full max-w-md rounded-2xl p-6">
         <h2 className="font-semibold">Back up your data</h2>

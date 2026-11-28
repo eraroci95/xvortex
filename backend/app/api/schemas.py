@@ -15,16 +15,43 @@ class UserOut(BaseModel):
     is_admin: bool
     is_active: bool
     must_change_password: bool
+    totp_enabled: bool
 
 
 class LoginIn(BaseModel):
     email: str = Field(min_length=3, max_length=320)
     password: str = Field(min_length=1, max_length=128)
+    code: str | None = Field(default=None, max_length=32)  # authenticator or recovery code, when two-factor is on
 
 
 class SessionOut(BaseModel):
     user: UserOut
     csrf_token: str
+
+
+class LoginOut(BaseModel):
+    """Either a signed-in session, or totp_required=True: the password was right but a code is still needed."""
+    user: UserOut | None = None
+    csrf_token: str | None = None
+    totp_required: bool = False
+
+
+class TotpSetupOut(BaseModel):
+    secret: str
+    otpauth_uri: str
+
+
+class TotpEnableIn(BaseModel):
+    code: str = Field(min_length=6, max_length=32)
+
+
+class RecoveryCodesOut(BaseModel):
+    recovery_codes: list[str]
+
+
+class TotpDisableIn(BaseModel):
+    password: str = Field(min_length=1, max_length=128)
+    code: str = Field(min_length=6, max_length=32)
 
 
 class UserCreate(BaseModel):

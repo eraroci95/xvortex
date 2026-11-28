@@ -4,8 +4,10 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app.api.deps import COOKIE_NAME, PRIVATE_ANY, authenticated_user, client_ip, get_session
-from app.api.schemas import LoginIn, PasswordChange, SessionOut, UserOut
+from app.api.deps import COOKIE_NAME, PRIVATE, PRIVATE_ANY, authenticated_user, client_ip, current_user, get_session
+from app.api.schemas import (
+    LoginIn, LoginOut, PasswordChange, RecoveryCodesOut, SessionOut, TotpDisableIn, TotpEnableIn, TotpSetupOut, UserOut,
+)
 from app.core.config import get_settings
 from app.core.ratelimit import SlidingWindowLimiter
 from app.core.security import (
@@ -14,7 +16,9 @@ from app.core.security import (
 from app.db import get_db
 from app.models import User, UserSession
 from app.services.audit import record_audit
+from app.services import totp
 from app.services.passwords import set_password
+from app.services.twofactor import check_second_factor, issue_recovery_codes, turn_off
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -24,12 +28,15 @@ ip_limiter = SlidingWindowLimiter(max_events=20, window_seconds=300)
 email_limiter = SlidingWindowLimiter(max_events=5, window_seconds=900)
 # Changing a password needs the current one, so a stolen session cannot be used to guess it freely.
 password_limiter = SlidingWindowLimiter(max_events=5, window_seconds=900)
+# Guessing codes while setting up or turning off two-factor.
+totp_limiter = SlidingWindowLimiter(max_events=5, window_seconds=900)
 
 
 def reset_limiters() -> None:
     ip_limiter.clear()
     email_limiter.clear()
     password_limiter.clear()
+    totp_limiter.clear()
 
 
 def _open_session(db: Session, user: User, request: Request, response: Response, ip: str) -> str:
@@ -49,7 +56,7 @@ def _open_session(db: Session, user: User, request: Request, response: Response,
     return csrf
 
 
-@router.post("/login", response_model=SessionOut)
+@router.post("/login", response_model=LoginOut)
 def login(body: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)):
     ip = client_ip(request)
     email = body.email.strip().lower()
@@ -68,17 +75,25 @@ def login(body: LoginIn, request: Request, response: Response, db: Session = Dep
         db.commit()
         raise HTTPException(401, "Invalid email or password.")
 
+    now = datetime.now(timezone.utc)
+    if user.totp_enabled:
+        if not body.code:
+            return LoginOut(totp_required=True)  # no session yet; this attempt stays counted against the limits
+        if not check_second_factor(db, user, body.code, now):
+            record_audit(db, "login_failed", user_id=user.id, ip=ip, details={"email": email[:100], "reason": "second_factor"})
+            db.commit()
+            raise HTTPException(401, "That code is not right. Try the current code from your app, or a recovery code.")
+
     email_limiter.reset(email)
     if needs_rehash(user.password_hash):
         user.password_hash = hash_password(body.password)
 
-    now = datetime.now(timezone.utc)
     db.execute(delete(UserSession).where(UserSession.user_id == user.id, UserSession.expires_at < now))
     csrf = _open_session(db, user, request, response, ip)
     user.last_login_at = now
-    record_audit(db, "login", user_id=user.id, ip=ip)
+    record_audit(db, "login", user_id=user.id, ip=ip, details={"second_factor": True} if user.totp_enabled else None)
     db.commit()
-    return SessionOut(user=UserOut.model_validate(user), csrf_token=csrf)
+    return LoginOut(user=UserOut.model_validate(user), csrf_token=csrf)
 
 
 @router.get("/me", response_model=SessionOut)
@@ -125,3 +140,67 @@ def logout(
     db.delete(session)
     db.commit()
     response.delete_cookie(COOKIE_NAME, path="/")
+
+
+def _limit_totp(user: User) -> None:
+    key = str(user.id)
+    if not totp_limiter.try_record(key):
+        raise HTTPException(
+            429, "Too many attempts. Wait a few minutes and try again.",
+            headers={"Retry-After": str(totp_limiter.retry_after(key))},
+        )
+
+
+@router.post("/totp/setup", response_model=TotpSetupOut, dependencies=PRIVATE)
+def totp_setup(request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Starts two-factor setup: makes a new secret to add to an authenticator app. Nothing is switched on until a
+    code from the app is confirmed (see totp_enable). Starting again replaces an unconfirmed secret."""
+    if user.totp_enabled:
+        raise HTTPException(409, "Two-factor sign-in is already on.")
+    user.totp_secret = totp.new_secret()
+    user.totp_last_step = None
+    record_audit(db, "totp_setup_started", user_id=user.id, ip=client_ip(request))
+    db.commit()
+    return TotpSetupOut(secret=user.totp_secret, otpauth_uri=totp.provisioning_uri(user.email, user.totp_secret))
+
+
+@router.post("/totp/enable", response_model=RecoveryCodesOut, dependencies=PRIVATE)
+def totp_enable(body: TotpEnableIn, request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Confirms setup with a code from the app, switches two-factor on and returns the recovery codes, once."""
+    if user.totp_enabled:
+        raise HTTPException(409, "Two-factor sign-in is already on.")
+    if not user.totp_secret:
+        raise HTTPException(400, "Start the setup first.")
+    _limit_totp(user)
+    step = totp.verify(user.totp_secret, body.code, datetime.now(timezone.utc).timestamp(), user.totp_last_step)
+    if step is None:
+        raise HTTPException(400, "That code is not right. Check that the clock on your phone is correct and try again.")
+    totp_limiter.reset(str(user.id))
+    user.totp_enabled = True
+    user.totp_last_step = step
+    codes = issue_recovery_codes(db, user)
+    record_audit(db, "totp_enabled", user_id=user.id, ip=client_ip(request))
+    db.commit()
+    return RecoveryCodesOut(recovery_codes=codes)
+
+
+@router.post("/totp/disable", status_code=204, dependencies=PRIVATE)
+def totp_disable(body: TotpDisableIn, request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Turns two-factor off. Needs both the password and a current code (or recovery code), so a stolen session alone
+    cannot remove it. Errors are 400, never 401, which the app would read as an expired session."""
+    if not user.totp_enabled:
+        raise HTTPException(409, "Two-factor sign-in is not on.")
+    _limit_totp(user)
+    now = datetime.now(timezone.utc)
+    if not verify_password(user.password_hash, body.password):
+        record_audit(db, "totp_disable_failed", user_id=user.id, ip=client_ip(request), details={"reason": "password"})
+        db.commit()
+        raise HTTPException(400, "Your password is not correct.")
+    if not check_second_factor(db, user, body.code, now):
+        record_audit(db, "totp_disable_failed", user_id=user.id, ip=client_ip(request), details={"reason": "code"})
+        db.commit()
+        raise HTTPException(400, "That code is not right.")
+    totp_limiter.reset(str(user.id))
+    turn_off(db, user)
+    record_audit(db, "totp_disabled", user_id=user.id, ip=client_ip(request))
+    db.commit()

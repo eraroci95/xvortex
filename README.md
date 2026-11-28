@@ -236,11 +236,25 @@ The person can sign in, but the server refuses every request except "who am I", 
 again does not clear it; only a successful password change does. Resetting your own password from your machine with
 `python -m app.cli reset-password` is not treated as temporary, since you chose it yourself.
 
+Two-factor sign-in (optional, per person): Account → Two-factor sign-in. The app shows a key to add to any authenticator
+app (Google Authenticator, Microsoft Authenticator, 1Password and so on) and turns on once you type a code from it, then
+shows 8 one-time recovery codes, once. After that, signing in asks for the password and then a code. Rules:
+- Codes are standard 6-digit, 30-second TOTP (RFC 6238, checked against its test vectors). A code works once; the one
+  before and after the current 30 seconds are accepted to allow for clock drift.
+- Wrong codes count against the same sign-in limits as wrong passwords. A wrong password never reveals whether
+  two-factor is on.
+- Turning it off needs your password and a current code (or recovery code), so a stolen session alone cannot remove it.
+- Lost your phone and your recovery codes? From your machine: `python -m app.cli disable-2fa you@example.com`, then set it
+  up again on Account. If it is the only administrator, that is the way back in.
+- There is no QR code (that needs an extra library); type the key in, or use the "open it directly" link on a phone.
+
 Known limits, deliberately left as they are:
 - Login and password-change limits live in memory, which is correct for one instance. Use a shared store before
   running more than one.
 - Anyone who knows an email can lock that account for up to 15 minutes by failing sign-in five times.
-- No two-factor sign-in.
+- Two-factor secrets are stored in the database as plain text (like most authenticator-app setups: the server needs them
+  to check codes). Anyone who can read your database can read them, but they would also hold the password hashes.
+  Neon's access controls and keeping `DATABASE_URL` private are what protect both.
 - `package-lock.json` and a pinned Python lock file are not in the repository; generate and commit them
   (`npm install`, and `pip freeze` into a constraints file if you want exact pins).
 

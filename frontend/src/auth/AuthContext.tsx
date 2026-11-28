@@ -8,13 +8,16 @@ export interface User {
   is_admin: boolean;
   is_active: boolean;
   must_change_password: boolean;
+  totp_enabled: boolean;
 }
 interface SessionResponse { user: User; csrf_token: string }
+interface LoginResponse { user: User | null; csrf_token: string | null; totp_required: boolean }
 
 interface AuthState {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  /** Resolves with totpRequired=true when the password was right but a code is still needed (nobody is signed in yet). */
+  login: (email: string, password: string, code?: string) => Promise<{ totpRequired: boolean }>;
   logout: () => Promise<void>;
   updateUser: (user: User) => void;
 }
@@ -37,10 +40,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false));
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const s = await api<SessionResponse>("/api/auth/login", { method: "POST", body: { email, password } });
+  const login = useCallback(async (email: string, password: string, code?: string) => {
+    const s = await api<LoginResponse>("/api/auth/login", { method: "POST", body: { email, password, code } });
+    if (s.totp_required || !s.user || !s.csrf_token) return { totpRequired: true };
     setCsrfToken(s.csrf_token);
     setUser(s.user);
+    return { totpRequired: false };
   }, []);
 
   const logout = useCallback(async () => {
