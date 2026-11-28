@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { Loader2 } from "lucide-react";
+import { Download, Loader2 } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { Field } from "../components/ui/Field";
-import { api, ApiError, setCsrfToken } from "../lib/api";
+import { api, ApiError, downloadFile, setCsrfToken } from "../lib/api";
 import { MIN_PASSWORD_LENGTH } from "../lib/password";
 
 export default function Account() {
@@ -13,6 +13,20 @@ export default function Account() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [backingUp, setBackingUp] = useState(false);
+  const [backupError, setBackupError] = useState<string | null>(null);
+
+  async function backup() {
+    setBackingUp(true);
+    setBackupError(null);
+    try {
+      await downloadFile("/api/backup/export.json", `xvortex-backup-${new Date().toISOString().slice(0, 10)}.json`);
+    } catch (err) {
+      setBackupError(err instanceof ApiError ? err.message : "Could not create the backup. Try again.");
+    } finally {
+      setBackingUp(false);
+    }
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -63,6 +77,19 @@ export default function Account() {
           {busy ? "Saving" : "Change password"}
         </button>
       </form>
+
+      <div className="glass mt-6 w-full max-w-md rounded-2xl p-6">
+        <h2 className="font-semibold">Back up your data</h2>
+        <p className="mt-1 text-sm text-dim">
+          Saves a file with all your borrowers, loans, payments, watchlists and practice accounts. It never contains
+          your password. Keep it somewhere private: it holds your loan details.
+        </p>
+        {backupError && <p role="alert" className="mt-4 text-sm text-danger">{backupError}</p>}
+        <button className="btn btn-ghost mt-4" disabled={backingUp} onClick={() => void backup()}>
+          {backingUp ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}
+          {backingUp ? "Preparing" : "Download backup"}
+        </button>
+      </div>
     </section>
   );
 }

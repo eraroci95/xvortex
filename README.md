@@ -200,6 +200,15 @@ cookie work between the app and the API.
 - The API request uses the Messages API with `anthropic-version: 2023-06-01`. If Anthropic changes the required
   version, `API_VERSION` in `backend/app/services/assistant/anthropic.py` is the one value to update.
 
+## Backup
+
+Account → **Download backup** saves one JSON file with everything you own: settings, borrowers, loans with their
+schedules and payments, watchlists, and practice accounts with orders, positions and trades. Money is stored as text,
+so nothing is rounded. Passwords, sessions, the audit log and the shared price cache are not included. Each download
+is recorded in the audit log (counts only). The file holds loan details, so keep it somewhere private.
+Restoring from a backup file is not built yet; the file is for safekeeping and for moving data by hand if ever needed.
+Neon keeps only a short window of history on the free plan, so download a backup after any larger change.
+
 ## Security review (phase 9)
 
 Checked by tests that cover every route automatically (`backend/tests/test_security.py`):
