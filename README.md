@@ -237,13 +237,15 @@ again does not clear it; only a successful password change does. Resetting your 
 `python -m app.cli reset-password` is not treated as temporary, since you chose it yourself.
 
 Known limits, deliberately left as they are:
-- Fonts load from Google Fonts, which the CSP allows. Self-hosting them needs the font files added to the repo.
 - Login and password-change limits live in memory, which is correct for one instance. Use a shared store before
   running more than one.
 - Anyone who knows an email can lock that account for up to 15 minutes by failing sign-in five times.
 - No two-factor sign-in.
 - `package-lock.json` and a pinned Python lock file are not in the repository; generate and commit them
   (`npm install`, and `pip freeze` into a constraints file if you want exact pins).
+
+Fonts (Sora and JetBrains Mono) are bundled into the app from the `@fontsource-variable` npm packages, so the app loads
+nothing from Google or any other outside site.
 
 ## Release checklist (phase 10)
 

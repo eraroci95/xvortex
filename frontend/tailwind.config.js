@@ -10,8 +10,8 @@ export default {
         cyan: c("cyan"), azure: c("azure"), violet: c("violet"), danger: c("danger"), line: c("line"),
       },
       fontFamily: {
-        sans: ["Sora", "system-ui", "sans-serif"],
-        mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+        sans: ["Sora Variable", "Sora", "system-ui", "sans-serif"],
+        mono: ["JetBrains Mono Variable", "JetBrains Mono", "ui-monospace", "monospace"],
       },
     },
   },
