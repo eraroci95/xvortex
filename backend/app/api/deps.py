@@ -43,10 +43,19 @@ def get_session(request: Request, db: Session = Depends(get_db)) -> UserSession:
     return session
 
 
-def current_user(session: UserSession = Depends(get_session), db: Session = Depends(get_db)) -> User:
+def authenticated_user(session: UserSession = Depends(get_session), db: Session = Depends(get_db)) -> User:
+    """The signed-in user, even if they still have to choose a new password. Only the few routes that let them
+    do exactly that (see me, change password, sign out) use this directly; everything else uses current_user."""
     user = db.get(User, session.user_id)
     if user is None or not user.is_active:
         raise HTTPException(401, "Not signed in.")
+    return user
+
+
+def current_user(user: User = Depends(authenticated_user)) -> User:
+    # 403, not 401: the app treats a 401 as an expired session and signs the person out.
+    if user.must_change_password:
+        raise HTTPException(403, "You must choose a new password before you continue.")
     return user
 
 
@@ -67,3 +76,5 @@ def require_admin(user: User = Depends(current_user)) -> User:
 
 # Attach to every private router: authentication, then CSRF for state-changing methods.
 PRIVATE = [Depends(current_user), Depends(require_csrf)]
+# The same for the routes a person with a temporary password may still use.
+PRIVATE_ANY = [Depends(authenticated_user), Depends(require_csrf)]

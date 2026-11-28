@@ -27,6 +27,7 @@ export default function Admin() {
     setError(null);
     try {
       await api("/api/admin/users", { method: "POST", body: form });
+      setNotice(`Account created for ${form.display_name}. They must choose their own password when they first sign in. Give them this one privately.`);
       setForm({ email: "", display_name: "", password: "", is_admin: false });
       load();
     } catch (err) {
@@ -61,7 +62,7 @@ export default function Admin() {
     setError(null);
     try {
       await api(`/api/admin/users/${resetFor.id}/password`, { method: "POST", body: { new_password: resetPw } });
-      setNotice(`Password reset for ${resetFor.display_name}. They were signed out everywhere. Give them the new password privately.`);
+      setNotice(`Password reset for ${resetFor.display_name}. They were signed out everywhere and must choose their own password when they sign in. Give them this one privately.`);
       setResetFor(null);
       setResetPw("");
       setReveal(false);

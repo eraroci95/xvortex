@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app.api.deps import COOKIE_NAME, PRIVATE, client_ip, current_user, get_session
+from app.api.deps import COOKIE_NAME, PRIVATE_ANY, authenticated_user, client_ip, get_session
 from app.api.schemas import LoginIn, PasswordChange, SessionOut, UserOut
 from app.core.config import get_settings
 from app.core.ratelimit import SlidingWindowLimiter
@@ -82,14 +82,14 @@ def login(body: LoginIn, request: Request, response: Response, db: Session = Dep
 
 
 @router.get("/me", response_model=SessionOut)
-def me(user: User = Depends(current_user), session: UserSession = Depends(get_session)):
+def me(user: User = Depends(authenticated_user), session: UserSession = Depends(get_session)):
     return SessionOut(user=UserOut.model_validate(user), csrf_token=session.csrf_token)
 
 
-@router.post("/password", response_model=SessionOut, dependencies=PRIVATE)
+@router.post("/password", response_model=SessionOut, dependencies=PRIVATE_ANY)
 def change_password(
     body: PasswordChange, request: Request, response: Response,
-    user: User = Depends(current_user), db: Session = Depends(get_db),
+    user: User = Depends(authenticated_user), db: Session = Depends(get_db),
 ):
     """Change your own password. Every session is replaced, including this one, so a copied cookie
     stops working; the response carries the new session's CSRF token."""
@@ -116,7 +116,7 @@ def change_password(
     return SessionOut(user=UserOut.model_validate(user), csrf_token=csrf)
 
 
-@router.post("/logout", status_code=204, dependencies=PRIVATE)
+@router.post("/logout", status_code=204, dependencies=PRIVATE_ANY)
 def logout(
     request: Request, response: Response,
     session: UserSession = Depends(get_session), db: Session = Depends(get_db),

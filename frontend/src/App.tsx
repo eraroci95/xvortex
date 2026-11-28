@@ -27,6 +27,8 @@ function RequireAuth() {
     );
   }
   if (!user) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  // A temporary password (set by an administrator) must be replaced before anything else can be used.
+  if (user.must_change_password && location.pathname !== "/account") return <Navigate to="/account" replace />;
   return <Outlet />;
 }
 

@@ -1,12 +1,15 @@
 import { useRef, useState, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import { Download, Loader2, Upload } from "lucide-react";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth, type User } from "../auth/AuthContext";
 import { Field } from "../components/ui/Field";
 import { api, ApiError, downloadFile, setCsrfToken } from "../lib/api";
 import { MIN_PASSWORD_LENGTH } from "../lib/password";
 
 export default function Account() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
+  const navigate = useNavigate();
+  const forced = user?.must_change_password ?? false;
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [repeat, setRepeat] = useState("");
@@ -72,15 +75,17 @@ export default function Account() {
     setBusy(true);
     try {
       // The server replaces every session, this one included, and returns the new CSRF token.
-      const s = await api<{ csrf_token: string }>("/api/auth/password", {
+      const s = await api<{ csrf_token: string; user: User }>("/api/auth/password", {
         method: "POST",
         body: { current_password: current, new_password: next },
       });
       setCsrfToken(s.csrf_token);
+      updateUser(s.user);
       setCurrent("");
       setNext("");
       setRepeat("");
       setDone(true);
+      if (forced) navigate("/", { replace: true });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not change the password. Try again.");
     } finally {
@@ -92,6 +97,11 @@ export default function Account() {
     <section>
       <h1 className="text-2xl font-semibold">Account</h1>
       <p className="mt-1 text-sm text-dim">{user?.display_name} · {user?.email}</p>
+      {forced && (
+        <p role="alert" className="mt-4 max-w-md rounded-xl border border-line p-4 text-sm">
+          Your password was set by an administrator. Choose your own password below to continue.
+        </p>
+      )}
 
       <form onSubmit={(e) => void submit(e)} className="glass mt-6 w-full max-w-md rounded-2xl p-6">
         <h2 className="font-semibold">Change password</h2>

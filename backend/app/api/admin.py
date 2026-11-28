@@ -28,6 +28,7 @@ def create_user(body: UserCreate, request: Request, admin: User = Depends(requir
     user = User(
         email=body.email.strip().lower(), password_hash=hash_password(body.password),
         display_name=body.display_name.strip(), is_admin=body.is_admin,
+        must_change_password=True,  # the administrator chose this password, so the person replaces it
     )
     db.add(user)
     try:
@@ -74,7 +75,7 @@ def reset_user_password(
         raise HTTPException(404, "User not found.")
     if user.id == admin.id:
         raise HTTPException(400, "Use Change password on your account page for your own password.")
-    revoked = set_password(db, user, body.new_password)
+    revoked = set_password(db, user, body.new_password, must_change=True)
     email_limiter.reset(user.email)  # also lifts a sign-in lockout on that account
     record_audit(
         db, "password_reset", user_id=admin.id, ip=client_ip(request), entity_type="user",

@@ -14,6 +14,7 @@ class UserOut(BaseModel):
     display_name: str
     is_admin: bool
     is_active: bool
+    must_change_password: bool
 
 
 class LoginIn(BaseModel):

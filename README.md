@@ -230,12 +230,17 @@ Checked by tests that cover every route automatically (`backend/tests/test_secur
   below to enforce it). CI scans Python and npm dependencies for known vulnerabilities (shown, not blocking), and
   Dependabot opens weekly update pull requests.
 
+Temporary passwords: when an administrator creates an account or resets a password, that password is temporary.
+The person can sign in, but the server refuses every request except "who am I", change password and sign out (403,
+"You must choose a new password...") until they choose their own, and the app sends them straight to Account. Signing in
+again does not clear it; only a successful password change does. Resetting your own password from your machine with
+`python -m app.cli reset-password` is not treated as temporary, since you chose it yourself.
+
 Known limits, deliberately left as they are:
 - Fonts load from Google Fonts, which the CSP allows. Self-hosting them needs the font files added to the repo.
 - Login and password-change limits live in memory, which is correct for one instance. Use a shared store before
   running more than one.
 - Anyone who knows an email can lock that account for up to 15 minutes by failing sign-in five times.
-- An administrator-reset password is not forced to be changed on next sign-in. Tell the person to change it on Account.
 - No two-factor sign-in.
 - `package-lock.json` and a pinned Python lock file are not in the repository; generate and commit them
   (`npm install`, and `pip freeze` into a constraints file if you want exact pins).
