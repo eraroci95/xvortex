@@ -18,7 +18,7 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: CORS_ORIGINS
-        value: https://app.xvortex.se
+        value: https://xvortex.se
       - key: TRUSTED_PROXY_HOPS
         value: "1"           # proxies that append to X-Forwarded-For; check the README after first deploy
       - key: PASSWORD_HASH_CONCURRENCY

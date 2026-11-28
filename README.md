@@ -92,11 +92,11 @@ one-time backend setup and a filled-in `backend\.env`). Each line of `.env` must
 
 | Service | Custom domain | one.com record |
 |---|---|---|
-| `xvortex-app` | `app.xvortex.se` | CNAME `app` to the `*.onrender.com` host Render shows |
+| `xvortex-app` | `xvortex.se` (and `www.xvortex.se`, which Render redirects to it) | A record for the root, with the address Render shows; CNAME `www` to the `*.onrender.com` host Render shows |
 | `xvortex-api` | `api.xvortex.se` | CNAME `api` to the `*.onrender.com` host Render shows |
 
-Add each domain in Render (Settings > Custom Domains), then create the matching CNAME at one.com and leave
-`www` and the root record alone. Render issues HTTPS certificates after verification. If you use CAA
+Add each domain in Render (Settings > Custom Domains), then create the records Render lists at one.com. For the root
+domain, delete any existing root (`@`) A/AAAA or parking records first, since a name can have only one set. Render issues HTTPS certificates after verification. If you use CAA
 records, they must allow Let's Encrypt. Both hosts share `xvortex.se`, which is what lets the session
 cookie work between the app and the API.
 
