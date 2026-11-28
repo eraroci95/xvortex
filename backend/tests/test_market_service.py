@@ -15,7 +15,7 @@ from app.models import Base  # noqa: E402
 from app.services.market import service  # noqa: E402
 from app.services.market.provider import Bar, ProviderError  # noqa: E402
 
-NOW = datetime(2026, 3, 2, 12, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 3, 2, 2, 0, tzinfo=timezone.utc)  # early in the UTC day: +13h must stay in the same budget day
 
 
 class Cfg:

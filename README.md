@@ -3,7 +3,8 @@
 Personal financial intelligence platform: loan management, market monitoring, paper trading
 (simulated only, never real orders), analytics and an optional AI assistant.
 
-**Status: phase 8 of 10 (Assistant).** Phases 9 and 10 (hardening and release) are next.
+**Status: version 1.0 (all 10 phases built).** Run `pytest -q` and `npm run build` on your own machine before you rely on it:
+many API tests only run where FastAPI and SQLAlchemy are installed.
 
 ## Repository layout
 
@@ -199,6 +200,52 @@ cookie work between the app and the API.
 - The API request uses the Messages API with `anthropic-version: 2023-06-01`. If Anthropic changes the required
   version, `API_VERSION` in `backend/app/services/assistant/anthropic.py` is the one value to update.
 
+## Security review (phase 9)
+
+Checked by tests that cover every route automatically (`backend/tests/test_security.py`):
+- Every `/api` route except sign-in rejects a visitor with no session (401). A new endpoint added without `PRIVATE`
+  fails this test.
+- Every state-changing route rejects a signed-in request that has no CSRF header, or a wrong one (403).
+- Admin routes refuse regular users (403). Responses carry no password hashes.
+- The API sends `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, HSTS in production,
+  `Cache-Control: no-store` on `/api`, and a CSP of `default-src 'none'` (it returns only JSON and CSV).
+- The static site sends the same headers plus a Content-Security-Policy in **Report-Only** mode (see the checklist
+  below to enforce it). CI scans Python and npm dependencies for known vulnerabilities (shown, not blocking), and
+  Dependabot opens weekly update pull requests.
+
+Known limits, deliberately left as they are:
+- Fonts load from Google Fonts, which the CSP allows. Self-hosting them needs the font files added to the repo.
+- Login and password-change limits live in memory, which is correct for one instance. Use a shared store before
+  running more than one.
+- Anyone who knows an email can lock that account for up to 15 minutes by failing sign-in five times.
+- An administrator-reset password is not forced to be changed on next sign-in. Tell the person to change it on Account.
+- No two-factor sign-in.
+- `package-lock.json` and a pinned Python lock file are not in the repository; generate and commit them
+  (`npm install`, and `pip freeze` into a constraints file if you want exact pins).
+
+## Release checklist (phase 10)
+
+Before the first real use:
+1. On your machine: `pip install -r requirements-dev.txt` then `pytest -q`. Nothing should be skipped. `npm run build`
+   must pass. Commit `frontend/package-lock.json`.
+2. Push; wait for the CI run to go green (tests, migrations on a real Postgres, build).
+3. Deploy with the Render Blueprint (see Deploy). Set `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`; optionally
+   `ALPHAVANTAGE_API_KEY` and `ANTHROPIC_API_KEY`. After the first sign-in, delete `ADMIN_PASSWORD`.
+4. Check `/healthz`, `/readyz`, and sign in. Then run the `TRUSTED_PROXY_HOPS` check from the Security model section.
+5. Enforce the CSP: open the site, visit every page with the browser console open, and look for messages starting with
+   "Content-Security-Policy". If there are none, rename `Content-Security-Policy-Report-Only` to
+   `Content-Security-Policy` in `render.yaml` and redeploy. If there are some, they name what to allow.
+6. Create the other users on the Users page. Give each a long password and ask them to change it on Account.
+7. Backups: Neon keeps a restore window of recent history (its length depends on your plan). Find it in the Neon
+   console, and try restoring to a new branch once so you know it works before you need it.
+
+Running it:
+- Locked out as administrator: `python -m app.cli reset-password you@example.com` (see Security model).
+- Free Render instances sleep after about 15 minutes idle; the first request afterwards takes about a minute.
+- Rotating `SECRET_KEY` signs everyone out.
+- The audit log (`audit_logs`) records sign-ins, user changes, loan and paper-trading changes, exports and assistant
+  use (counts only, never the text). Read it with the Neon SQL editor.
+
 ## Design notes
 
 - Money, prices and quantities are `NUMERIC`/`Decimal`, never floats.
@@ -211,5 +258,5 @@ cookie work between the app and the API.
 
 ## Roadmap
 
-1 Architecture and database · 2 Auth and design system · 3 Command Center · 4 Loans · 5 Market · 6 Paper trading · 7 Analytics · **8 Assistant (this commit)** ·
-5 Market intelligence · 6 Paper trading · 7 Analytics · 8 AI assistant · 9 Security and tests · 10 Final deploy
+1 Architecture and database · 2 Auth and design system · 3 Command Center · 4 Loans · 5 Market · 6 Paper trading ·
+7 Analytics · 8 Assistant · 9 Security and tests · **10 Final deploy (this commit)**

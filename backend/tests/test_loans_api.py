@@ -1,4 +1,5 @@
 """Borrower, loan and payment endpoints (needs the full dependency set)."""
+import uuid
 from datetime import date, timedelta
 from decimal import Decimal as D
 
@@ -191,4 +192,4 @@ def test_users_cannot_see_or_change_each_others_loans(client):
     assert _loan(client, other, bid).status_code == 404  # someone else's borrower
 
     with client.Session() as s:
-        assert s.scalar(select(Loan.status).where(Loan.id == lid)) == "active"
+        assert s.scalar(select(Loan.status).where(Loan.id == uuid.UUID(lid))) == "active"

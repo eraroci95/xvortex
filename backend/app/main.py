@@ -49,8 +49,12 @@ async def security_headers(request: Request, call_next):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()"
     if request.url.path.startswith("/api"):
         response.headers["Cache-Control"] = "no-store"
+    if request.url.path not in ("/docs", "/openapi.json"):  # Swagger UI (development only) needs scripts
+        # The API serves JSON and CSV only, so nothing it returns may load or run anything.
+        response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
     if settings.is_production:
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     return response

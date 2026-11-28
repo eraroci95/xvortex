@@ -102,7 +102,7 @@ def _watchlists(db: Session, user_id) -> list[dict[str, Any]]:
 
 def _transactions(db: Session, user_id, currency: str) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
-    trades = db.scalars(
+    trades = db.execute(
         select(PaperTrade, PaperAccount.currency).join(PaperAccount, PaperTrade.account_id == PaperAccount.id)
         .where(PaperAccount.user_id == user_id).order_by(PaperTrade.executed_at.desc()).limit(RECENT_LIMIT)
     ).all()

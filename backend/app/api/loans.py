@@ -1,5 +1,6 @@
 import uuid
 from datetime import date, datetime, timezone
+from decimal import Decimal
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -64,7 +65,7 @@ def _detail(db: Session, user: User, loan: Loan) -> LoanDetailOut:
     return LoanDetailOut(
         **summary_fields(loan, name, fig, risks.get(loan.id)),
         notes=loan.notes, created_at=loan.created_at,
-        total_paid=money(sum((p.amount for p in payments), money(0))),
+        total_paid=money(sum((p.amount for p in payments), Decimal(0))),
         schedule=[installment_out(a, today) for a in fig.allocations],
         payments=[PaymentOut(id=p.id, paid_on=p.paid_on, amount=p.amount, note=p.note) for p in payments],
     )

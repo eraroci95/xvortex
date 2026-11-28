@@ -58,3 +58,22 @@ jobs:
           if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
       # Type-checks (tsc --noEmit) and builds.
       - run: npm run build
+
+  # Known-vulnerability scan of dependencies. Shown as a failed step but does not block merges: new advisories appear
+  # without any change on our side, so someone should look, not the whole pipeline stop.
+  audit:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pip-audit && pip-audit -r backend/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - working-directory: frontend
+        run: |
+          if [ -f package-lock.json ]; then npm ci --ignore-scripts; else npm install --ignore-scripts --no-audit --no-fund; fi
+          npm audit --omit=dev --audit-level=high
