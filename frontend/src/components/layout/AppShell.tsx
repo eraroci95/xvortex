@@ -19,8 +19,8 @@ export function AppShell() {
   }, [collapsed]);
 
   return (
-    <div className="flex h-full gap-3 p-3">
-      <div className="hidden lg:block">
+    <div className="flex h-full gap-3 p-3 print:block print:h-auto print:p-0">
+      <div className="hidden lg:block print:hidden">
         <Sidebar collapsed={collapsed} onToggleCollapsed={() => setCollapsed((c) => !c)} />
       </div>
 
@@ -37,9 +37,9 @@ export function AppShell() {
         )}
       </AnimatePresence>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <Topbar onOpenMenu={() => setDrawer(true)} />
-        <main className="min-h-0 flex-1 overflow-y-auto rounded-2xl p-1 sm:p-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-3 print:block">
+        <div className="print:hidden"><Topbar onOpenMenu={() => setDrawer(true)} /></div>
+        <main className="min-h-0 flex-1 overflow-y-auto rounded-2xl p-1 sm:p-3 print:overflow-visible print:p-0">
           <Outlet />
         </main>
       </div>

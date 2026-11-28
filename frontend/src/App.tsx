@@ -5,6 +5,8 @@ import { AppShell } from "./components/layout/AppShell";
 import { ThemeProvider } from "./theme/ThemeContext";
 import Account from "./pages/Account";
 import Admin from "./pages/Admin";
+import Analytics from "./pages/Analytics";
+import Assistant from "./pages/Assistant";
 import CommandCenter from "./pages/CommandCenter";
 import Borrowers from "./pages/Borrowers";
 import LoanDetail from "./pages/LoanDetail";
@@ -12,7 +14,6 @@ import Loans from "./pages/Loans";
 import Paper from "./pages/Paper";
 import Market from "./pages/Market";
 import NewLoan from "./pages/NewLoan";
-import ComingSoon from "./pages/ComingSoon";
 import Login from "./pages/Login";
 
 function RequireAuth() {
@@ -50,8 +51,8 @@ export default function App() {
                 <Route path="loans/:id" element={<LoanDetail />} />
                 <Route path="market" element={<Market />} />
                 <Route path="paper" element={<Paper />} />
-                <Route path="analytics" element={<ComingSoon title="Analytics" phase={7}>Loan, portfolio and cash-flow reports with CSV and PDF export will be here.</ComingSoon>} />
-                <Route path="assistant" element={<ComingSoon title="Assistant" phase={8}>An optional assistant that explains your data. It only sees your data if you allow it.</ComingSoon>} />
+                <Route path="analytics" element={<Analytics />} />
+                <Route path="assistant" element={<Assistant />} />
                 <Route path="account" element={<Account />} />
                 <Route element={<RequireAdmin />}>
                   <Route path="admin" element={<Admin />} />

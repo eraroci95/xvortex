@@ -27,6 +27,12 @@ class Settings(BaseSettings):
     alphavantage_api_key: str | None = None
     alphavantage_daily_limit: int = Field(default=20, ge=1, le=25)
     market_cache_hours: int = Field(default=12, ge=1, le=72)
+    # Optional AI assistant (Anthropic Messages API). Without a key the Assistant page says it is off.
+    # Your data is sent only for the categories ticked on each question, and never includes names or notes.
+    anthropic_api_key: str | None = None
+    assistant_model: str = "claude-sonnet-5-5"
+    assistant_max_output_tokens: int = Field(default=800, ge=100, le=4000)
+    assistant_messages_per_hour: int = Field(default=20, ge=1, le=200)
     # Optional first-run bootstrap: creates this admin only if the users table is empty.
     admin_email: str | None = None
     admin_password: str | None = None

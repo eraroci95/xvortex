@@ -3,8 +3,7 @@
 Personal financial intelligence platform: loan management, market monitoring, paper trading
 (simulated only, never real orders), analytics and an optional AI assistant.
 
-**Status: phase 6 of 10 (Paper trading).** Analytics and the Assistant arrive in
-phases 7 and 8; until then their pages say so and show no sample data.
+**Status: phase 8 of 10 (Assistant).** Phases 9 and 10 (hardening and release) are next.
 
 ## Repository layout
 
@@ -163,6 +162,43 @@ cookie work between the app and the API.
 - Market value and unrealized profit/loss use saved closes only. If an open position has no saved price the account
   shows "needs prices" instead of a partial total.
 
+## Analytics (phase 7)
+
+- Reports are computed from your own rows on every request: loans by currency (totals, risk counts, a per-loan
+  table), monthly cash flow, and paper accounts. Amounts in different currencies are never added together.
+- Cash flow shows payments **received** per month for the past 12 months and what is **still owed** by due month for the
+  next 12, on open loans. Installments already past due are reported as overdue rather than put in a past month, and
+  anything later than the window is shown as a separate figure. It is a view of the schedule, not a forecast: it does not
+  guess which payments will be late.
+- CSV exports (loans, loan payments, one loan's schedule, paper positions) are built on the server for the signed-in
+  user only. Text that starts with `=`, `+`, `-` or `@` (a borrower name, a note) is prefixed with an apostrophe so a
+  spreadsheet cannot run it as a formula. Files carry a UTF-8 byte-order mark so Excel reads å, ä and ö correctly. Each
+  export is written to the audit log.
+- PDF: "Print or save as PDF" uses the browser's print dialog with a print layout (light colours, no navigation), so
+  there is no PDF library on the server. Choose "Save as PDF" as the printer.
+- Not yet: custom date ranges, charts for paper performance over time, and scheduled or emailed reports.
+
+## Assistant (phase 8)
+
+- Optional and off by default. Set `ANTHROPIC_API_KEY` in `backend/.env` to turn it on (usage is billed to your
+  Anthropic account). `ASSISTANT_MODEL` (default `claude-sonnet-5-5`), `ASSISTANT_MAX_OUTPUT_TOKENS` (800) and
+  `ASSISTANT_MESSAGES_PER_HOUR` (20 per user) are adjustable. Without a key nothing is ever sent anywhere.
+- Your data is sent only for the categories ticked on each question: Loans, Paper trading, Market. The server builds
+  the text itself from your own rows; the browser cannot supply data. "Show exactly what will be sent" displays that
+  same text first.
+- Never sent: borrower names, emails, phone numbers, notes, watchlist or account names, your email, passwords or
+  tokens. Loans are labelled Loan A, Loan B; paper accounts are Account 1, 2; only ticker symbols and numbers are
+  shared. Amounts stay in their own currency.
+- Conversations are not stored. The browser holds the conversation and sends it with each question; the audit log
+  records only that a question was asked, the categories, the model and token counts, never the text of the
+  question or the answer.
+- The model is told to treat your data as information, not instructions, not to give investment, tax or legal
+  advice, not to predict prices or repayment, and to say what it was not given. It cannot act in the app. Replies are
+  shown as plain text and are never rendered as HTML. Errors from the provider are never returned as 401, so a bad
+  key cannot sign you out.
+- The API request uses the Messages API with `anthropic-version: 2023-06-01`. If Anthropic changes the required
+  version, `API_VERSION` in `backend/app/services/assistant/anthropic.py` is the one value to update.
+
 ## Design notes
 
 - Money, prices and quantities are `NUMERIC`/`Decimal`, never floats.
@@ -175,5 +211,5 @@ cookie work between the app and the API.
 
 ## Roadmap
 
-1 Architecture and database · 2 Auth and design system · 3 Command Center · 4 Loans · 5 Market · **6 Paper trading (this commit)** ·
+1 Architecture and database · 2 Auth and design system · 3 Command Center · 4 Loans · 5 Market · 6 Paper trading · 7 Analytics · **8 Assistant (this commit)** ·
 5 Market intelligence · 6 Paper trading · 7 Analytics · 8 AI assistant · 9 Security and tests · 10 Final deploy

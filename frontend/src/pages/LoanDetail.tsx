@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Loader2, Trash2 } from "lucide-react";
+import { ArrowLeft, Download, Loader2, Trash2 } from "lucide-react";
 import { FREQUENCY_LABEL, METHOD_LABEL, RiskBadge, StatusBadge } from "../components/loans/labels";
 import { ScheduleTable } from "../components/loans/ScheduleTable";
 import { Field } from "../components/ui/Field";
-import { api, ApiError } from "../lib/api";
+import { api, ApiError, downloadFile } from "../lib/api";
 import { formatDate, formatMoney } from "../lib/format";
 import type { LoanDetail as Loan } from "../lib/types";
 import { useApi } from "../lib/useApi";
@@ -155,7 +155,13 @@ export default function LoanDetail() {
       </div>
 
       <div className="glass mt-6 rounded-2xl p-6">
-        <h2 className="font-semibold">Schedule</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold">Schedule</h2>
+          <button className="btn btn-ghost" disabled={busy}
+            onClick={() => void downloadFile(`/api/analytics/export/schedule.csv?loan_id=${id}`, `xvortex-schedule-${today()}.csv`).catch((e) => setActionError(message(e)))}>
+            <Download className="h-4 w-4" aria-hidden />Export CSV
+          </button>
+        </div>
         <div className="mt-3"><ScheduleTable rows={loan.schedule} currency={cur} showProgress /></div>
         <p className="mt-3 text-xs text-dim">
           Payments are applied to the oldest unpaid installment first, interest before principal. Remaining interest is not

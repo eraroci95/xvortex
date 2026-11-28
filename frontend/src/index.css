@@ -98,3 +98,16 @@ body {
   .vortex-ring { animation: none; }
   * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
+
+/* Printing (also how a report is saved as PDF): light colours, no app chrome, the whole page rather than the scrolled area. */
+@media print {
+  :root, :root[data-theme] {
+    --ink: 255 255 255; --panel: 255 255 255; --fg: 17 24 39; --dim: 75 85 99; --line: 40 70 140;
+    --cyan: 8 133 168; --azure: 37 99 235; --violet: 109 40 217; --danger: 190 18 60;
+    --chart-1: 8 133 168; --chart-2: 109 40 217; --chart-3: 180 83 9;
+    color-scheme: light;
+  }
+  html, body, #root { height: auto !important; }
+  body { background: #fff !important; }
+  .glass { box-shadow: none !important; backdrop-filter: none !important; break-inside: avoid; }
+}

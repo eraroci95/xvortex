@@ -195,3 +195,34 @@ export interface PaperAccount {
   simulated: boolean;
 }
 export interface OrderResult { account: PaperAccount; trade: PaperTrade; price_date: string }
+
+// ---- Analytics (phase 7) ----
+export interface LoanTotalsReport {
+  active_loans: number;
+  overdue_loans: number;
+  total_lent: string;
+  outstanding_principal: string;
+  remaining_interest: string;
+  overdue_amount: string;
+  unapplied_payments: string;
+  risk_low: number;
+  risk_medium: number;
+  risk_high: number;
+}
+export interface CurrencyLoans { currency: string; totals: LoanTotalsReport; loans: LoanSummary[] }
+export interface LoansReport { generated_at: string; currencies: CurrencyLoans[] }
+export interface CashFlowMonth { month: string; received: string; expected: string }
+export interface CashFlowCurrency {
+  currency: string;
+  months: CashFlowMonth[];
+  overdue: string;
+  later: string;
+  received_before: string;
+}
+export interface CashFlowReport { generated_at: string; today: string; currencies: CashFlowCurrency[] }
+
+// ---- Assistant (phase 8) ----
+export type AssistantScope = "loans" | "paper" | "market";
+export interface AssistantStatus { enabled: boolean; model: string; messages_per_hour: number }
+export interface ChatMessage { role: "user" | "assistant"; content: string }
+export interface ChatReply { reply: string; truncated: boolean; scopes: AssistantScope[]; model: string }

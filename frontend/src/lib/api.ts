@@ -52,3 +52,26 @@ export async function api<T>(path: string, options: { method?: string; body?: un
   if (!res.ok) throw new ApiError(res.status, describeError(body, `Request failed (${res.status}).`));
   return body as T;
 }
+
+/** Downloads a file the API generates (for example a CSV), sending the session cookie like any other request. */
+export async function downloadFile(path: string, filename: string): Promise<void> {
+  let res: Response;
+  try {
+    res = await fetch(BASE + path, { credentials: "include" });
+  } catch {
+    throw new ApiError(0, "Cannot reach the server. Check your connection and try again.");
+  }
+  if (res.status === 401) onUnauthorized?.();
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new ApiError(res.status, describeError(body, `Download failed (${res.status}).`));
+  }
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
