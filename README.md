@@ -206,7 +206,15 @@ Account → **Download backup** saves one JSON file with everything you own: set
 schedules and payments, watchlists, and practice accounts with orders, positions and trades. Money is stored as text,
 so nothing is rounded. Passwords, sessions, the audit log and the shared price cache are not included. Each download
 is recorded in the audit log (counts only). The file holds loan details, so keep it somewhere private.
-Restoring from a backup file is not built yet; the file is for safekeeping and for moving data by hand if ever needed.
+
+**Restore** (Account → Restore from a backup) reads such a file back. Rules:
+- Into an empty account it just adds the data. If the account already has data it refuses, unless you tick
+  "Replace my current data", which deletes the current data first.
+- All or nothing: one transaction, so a file with any problem changes nothing, including the replace.
+- The file is untrusted input. Every row gets a new id and the signed-in user as owner whatever the file claims; only
+  known fields are read and type-checked; a row pointing at something missing from the file is rejected.
+- Settings are not restored (quick to set again, and a file must not be able to switch on data sharing).
+- Each restore is recorded in the audit log (counts only), and limited to 20 per hour.
 Neon keeps only a short window of history on the free plan, so download a backup after any larger change.
 
 ## Security review (phase 9)

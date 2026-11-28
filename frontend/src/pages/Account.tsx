@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { Download, Loader2 } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
+import { Download, Loader2, Upload } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { Field } from "../components/ui/Field";
 import { api, ApiError, downloadFile, setCsrfToken } from "../lib/api";
@@ -15,6 +15,39 @@ export default function Account() {
   const [done, setDone] = useState(false);
   const [backingUp, setBackingUp] = useState(false);
   const [backupError, setBackupError] = useState<string | null>(null);
+
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [replace, setReplace] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+  const [restoreError, setRestoreError] = useState<string | null>(null);
+  const [restoreDone, setRestoreDone] = useState<string | null>(null);
+
+  async function restore(file: File) {
+    setRestoreError(null);
+    setRestoreDone(null);
+    let backup: unknown;
+    try {
+      backup = JSON.parse(await file.text());
+    } catch {
+      setRestoreError("That file is not a valid backup (it could not be read as JSON).");
+      return;
+    }
+    if (replace && !window.confirm("This deletes all your current loans, borrowers, watchlists and practice accounts, then restores the backup. Continue?")) {
+      return;
+    }
+    setRestoring(true);
+    try {
+      const res = await api<{ restored: Record<string, number> }>("/api/backup/restore", { method: "POST", body: { replace, backup } });
+      const r = res.restored;
+      setRestoreDone(`Restored ${r.borrowers ?? 0} borrowers, ${r.loans ?? 0} loans, ${r.loan_payments ?? 0} payments, ${r.watchlists ?? 0} watchlists and ${r.paper_accounts ?? 0} practice accounts.`);
+      setReplace(false);
+    } catch (err) {
+      setRestoreError(err instanceof ApiError ? err.message : "Could not restore the backup. Nothing was changed.");
+    } finally {
+      setRestoring(false);
+      if (fileInput.current) fileInput.current.value = "";
+    }
+  }
 
   async function backup() {
     setBackingUp(true);
@@ -88,6 +121,26 @@ export default function Account() {
         <button className="btn btn-ghost mt-4" disabled={backingUp} onClick={() => void backup()}>
           {backingUp ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}
           {backingUp ? "Preparing" : "Download backup"}
+        </button>
+      </div>
+
+      <div className="glass mt-6 w-full max-w-md rounded-2xl p-6">
+        <h2 className="font-semibold">Restore from a backup</h2>
+        <p className="mt-1 text-sm text-dim">
+          Choose a backup file made here. It is added to this account with new ids. If you already have data, tick the
+          box below to replace it. A file with any problem changes nothing.
+        </p>
+        <label className="mt-4 flex items-start gap-2 text-sm">
+          <input type="checkbox" className="mt-1" checked={replace} onChange={(e) => setReplace(e.target.checked)} />
+          <span>Replace my current data (deletes it first)</span>
+        </label>
+        {restoreError && <p role="alert" className="mt-4 text-sm text-danger">{restoreError}</p>}
+        {restoreDone && <p role="status" className="mt-4 text-sm text-cyan">{restoreDone}</p>}
+        <input ref={fileInput} type="file" accept="application/json,.json" className="sr-only" aria-label="Backup file"
+          onChange={(e) => { const f = e.target.files?.[0]; if (f) void restore(f); }} />
+        <button className="btn btn-ghost mt-4" disabled={restoring} onClick={() => fileInput.current?.click()}>
+          {restoring ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Upload className="h-4 w-4" aria-hidden />}
+          {restoring ? "Restoring" : "Choose backup file"}
         </button>
       </div>
     </section>
