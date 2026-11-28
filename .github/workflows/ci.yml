@@ -49,7 +49,7 @@ jobs:
         working-directory: frontend
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
       # Reproducible once frontend/package-lock.json is committed; works without it until then.
@@ -70,7 +70,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pip-audit && pip-audit -r backend/requirements.txt
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
       - working-directory: frontend
