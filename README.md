@@ -76,6 +76,9 @@ Commit `frontend/package-lock.json` after the first `npm install`. CI and Render
 (and `npm install` until then). CI runs the backend tests, applies the Alembic migration to a real Postgres
 (including `alembic check` against the models and a rollback), and type-checks and builds the frontend.
 
+On Windows, `start-local.bat` in the project folder does the database step and starts both servers (after the
+one-time backend setup and a filled-in `backend\.env`). Each line of `.env` must be `NAME=value` or a `#` comment.
+
 ## Deploy: GitHub, Neon, Render
 
 1. Push to a **private** GitHub repo. Never commit `.env`.
