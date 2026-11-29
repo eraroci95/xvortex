@@ -8,7 +8,7 @@ from math import ceil
 class SlidingWindowLimiter:
     """In-memory sliding-window counter, safe to call from several threads.
 
-    Per process: adequate for a single Render instance; switch to a shared store (e.g. Redis)
+    Per process: adequate for a single instance; switch to a shared store (e.g. Redis)
     before running several instances.
 
     Use `try_record` for gates: it checks and records in one step, so parallel requests cannot all

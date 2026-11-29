@@ -17,7 +17,8 @@ backend/            FastAPI app, SQLAlchemy models, Alembic migrations, tests
 frontend/           React + TypeScript + Vite + Tailwind + Framer Motion
   src/components/   layout shell (sidebar, top bar) and UI pieces
   src/pages/        sign-in, users admin, module placeholders
-render.yaml         Render Blueprint (API + static frontend)
+backend/Dockerfile  Railway build for the API (runs migrations, then uvicorn)
+frontend/Dockerfile Railway build for the frontend (Vite build served by Caddy, see frontend/Caddyfile)
 .github/workflows/  CI
 ```
 
@@ -38,15 +39,15 @@ render.yaml         Render Blueprint (API + static frontend)
 - State-changing requests need the `X-CSRF-Token` header that matches the session.
 - Login is rate limited per IP (20 attempts / 5 min) and per account (5 failures / 15 min). Each attempt is
   counted before the password is checked, so parallel requests cannot slip past the limit; a successful
-  sign-in clears the account's count. The limiter is in memory, which is fine for one Render instance; use a
+  sign-in clears the account's count. The limiter is in memory, which is fine for one instance; use a
   shared store before scaling out. Trade-off: anyone who knows an email can lock that account for up to
   15 minutes by failing five times.
-- Argon2 uses about 64 MiB per hash, and a Render instance has 512 MB. `PASSWORD_HASH_CONCURRENCY` (default 2)
+- Argon2 uses about 64 MiB per hash, and a small instance has little memory. `PASSWORD_HASH_CONCURRENCY` (default 2)
   caps how many hashes run at once; further logins wait their turn instead of exhausting memory.
-- Client IPs (audit log, per-IP limit) come from `X-Forwarded-For`, but Render appends to whatever the client
+- Client IPs (audit log, per-IP limit) come from `X-Forwarded-For`, but a hosting proxy appends to whatever the client
   sent, so only entries written by trusted proxies are believed: `TRUSTED_PROXY_HOPS` entries counted from the
   right (default 1). After the first deploy, sign in and check `select ip from audit_logs where action = 'login'
-  order by id desc limit 1;` against your own public IP. If it shows a Render or Cloudflare address, set
+  order by id desc limit 1;` against your own public IP. If it shows a Railway or Cloudflare address, set
   `TRUSTED_PROXY_HOPS=2`. If the header is missing or malformed, the socket address is used.
 - `ENVIRONMENT` must be `development` or `production`. It defaults to production, so a missing variable turns
   protections on (Secure cookie, API docs off) instead of off.
@@ -72,33 +73,42 @@ npm install
 npm run dev                  # http://localhost:5173, /api is proxied to localhost:8000
 ```
 
-Commit `frontend/package-lock.json` after the first `npm install`. CI and Render use `npm ci` once it exists
+Commit `frontend/package-lock.json` after the first `npm install`. CI and the frontend Dockerfile use `npm ci` once it exists
 (and `npm install` until then). CI runs the backend tests, applies the Alembic migration to a real Postgres
 (including `alembic check` against the models and a rollback), and type-checks and builds the frontend.
 
 On Windows, `start-local.bat` in the project folder does the database step and starts both servers (after the
 one-time backend setup and a filled-in `backend\.env`). Each line of `.env` must be `NAME=value` or a `#` comment.
 
-## Deploy: GitHub, Neon, Render
+## Deploy: GitHub, Neon, Railway
 
 1. Push to a **private** GitHub repo. Never commit `.env`.
 2. In Neon, create a project and copy the connection string (keep `sslmode=require`).
-3. In Render choose New > Blueprint and select the repo. It creates `xvortex-api` and `xvortex-app`.
-   When prompted, paste `DATABASE_URL`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12+ characters).
-4. After the first successful sign-in, **delete `ADMIN_PASSWORD`** from the API service's environment.
-5. Check `https://<api-service>.onrender.com/healthz` returns `{"status":"ok"}`.
+3. In Railway create a project and add two services with "Deploy from GitHub repo", both from this repo:
+
+   | Service | Root Directory | Healthcheck Path | Variables |
+   |---|---|---|---|
+   | API | `/backend` | `/healthz` | `ENVIRONMENT=production`, `DATABASE_URL`, `SECRET_KEY`, `CORS_ORIGINS=https://xvortex.se`, `TRUSTED_PROXY_HOPS=1`, `PASSWORD_HASH_CONCURRENCY=2`, `ALPHAVANTAGE_DAILY_LIMIT=20`; optional `ALPHAVANTAGE_API_KEY`, `ANTHROPIC_API_KEY`; on an empty database also `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12+ characters) |
+   | App | `/frontend` | none | `VITE_API_URL=https://api.xvortex.se` |
+
+   Each service builds from the `Dockerfile` in its folder. The API runs `alembic upgrade head` on every start.
+   `VITE_API_URL` is baked into the frontend bundle at build time, so changing it needs a redeploy. There is no
+   `railway.json`: Railway has deprecated Config as Code, so these settings live in the Railway dashboard.
+4. After the first successful sign-in, **delete `ADMIN_PASSWORD`** from the API service's variables.
+5. Check `https://<api-service>.up.railway.app/healthz` returns `{"status":"ok"}`.
 
 ### Custom domains (one.com DNS)
 
 | Service | Custom domain | one.com record |
 |---|---|---|
-| `xvortex-app` | `xvortex.se` (and `www.xvortex.se`, which Render redirects to it) | A record for the root, with the address Render shows; CNAME `www` to the `*.onrender.com` host Render shows |
-| `xvortex-api` | `api.xvortex.se` | CNAME `api` to the `*.onrender.com` host Render shows |
+| App | `xvortex.se` (and `www.xvortex.se` if you want it served) | the records Railway lists for each domain |
+| API | `api.xvortex.se` | the CNAME Railway lists for `api` |
 
-Add each domain in Render (Settings > Custom Domains), then create the records Render lists at one.com. For the root
-domain, delete any existing root (`@`) A/AAAA or parking records first, since a name can have only one set. Render issues HTTPS certificates after verification. If you use CAA
-records, they must allow Let's Encrypt. Both hosts share `xvortex.se`, which is what lets the session
-cookie work between the app and the API.
+Add each domain in the service's Settings > Networking, then create the records Railway lists at one.com. For the root
+domain, delete any existing root (`@`) A/AAAA or parking records first, since a name can have only one set. Railway
+issues HTTPS certificates after verification. If you use CAA records, they must allow the certificate authority
+Railway uses. Custom domains need Railway's Hobby plan. Both hosts share `xvortex.se`, which is what lets the
+session cookie work between the app and the API.
 
 ## Command Center (phase 3)
 
@@ -267,19 +277,19 @@ Before the first real use:
 1. On your machine: `pip install -r requirements-dev.txt` then `pytest -q`. Nothing should be skipped. `npm run build`
    must pass. Commit `frontend/package-lock.json`.
 2. Push; wait for the CI run to go green (tests, migrations on a real Postgres, build).
-3. Deploy with the Render Blueprint (see Deploy). Set `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`; optionally
+3. Deploy to Railway (see Deploy). Set `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`; optionally
    `ALPHAVANTAGE_API_KEY` and `ANTHROPIC_API_KEY`. After the first sign-in, delete `ADMIN_PASSWORD`.
 4. Check `/healthz`, `/readyz`, and sign in. Then run the `TRUSTED_PROXY_HOPS` check from the Security model section.
 5. Enforce the CSP: open the site, visit every page with the browser console open, and look for messages starting with
    "Content-Security-Policy". If there are none, rename `Content-Security-Policy-Report-Only` to
-   `Content-Security-Policy` in `render.yaml` and redeploy. If there are some, they name what to allow.
+   `Content-Security-Policy` in `frontend/Caddyfile` and redeploy. If there are some, they name what to allow.
 6. Create the other users on the Users page. Give each a long password and ask them to change it on Account.
 7. Backups: Neon keeps a restore window of recent history (its length depends on your plan). Find it in the Neon
    console, and try restoring to a new branch once so you know it works before you need it.
 
 Running it:
 - Locked out as administrator: `python -m app.cli reset-password you@example.com` (see Security model).
-- Free Render instances sleep after about 15 minutes idle; the first request afterwards takes about a minute.
+- On Railway's Free plan, idle services sleep and the first request afterwards is slow. Custom domains need Hobby.
 - Rotating `SECRET_KEY` signs everyone out.
 - The audit log (`audit_logs`) records sign-ins, user changes, loan and paper-trading changes, exports and assistant
   use (counts only, never the text). Read it with the Neon SQL editor.

@@ -19,7 +19,7 @@ def _aware(dt: datetime) -> datetime:
 
 
 def client_ip(request: Request) -> str:
-    """Best-effort client address for audit logs and the per-IP limit. Render's proxy appends to
+    """Best-effort client address for audit logs and the per-IP limit. A hosting proxy appends to
     X-Forwarded-For without clearing what the client sent, so only the entries a trusted proxy wrote
     (counted from the right, TRUSTED_PROXY_HOPS) are believed. See resolve_client_ip."""
     return resolve_client_ip(

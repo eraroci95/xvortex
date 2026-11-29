@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     secret_key: str
     cors_origins: str = "http://localhost:5173"
     session_ttl_minutes: int = 720
-    # Number of reverse proxies in front of the API that append to X-Forwarded-For (Render: see README).
+    # Number of reverse proxies in front of the API that append to X-Forwarded-For (see README).
     # 0 ignores the header and uses the socket address.
     trusted_proxy_hops: int = Field(default=1, ge=0, le=5)
     # Password hashing uses ~64 MiB per call; this caps how many run at once so a burst of logins
@@ -49,7 +49,7 @@ class Settings(BaseSettings):
     @field_validator("database_url")
     @classmethod
     def use_psycopg3_driver(cls, v: str) -> str:
-        # Neon/Render hand out postgres:// or postgresql:// URLs; SQLAlchemy needs the driver named.
+        # Neon and most hosts hand out postgres:// or postgresql:// URLs; SQLAlchemy needs the driver named.
         for prefix in ("postgres://", "postgresql://"):
             if v.startswith(prefix):
                 return "postgresql+psycopg://" + v[len(prefix):]
