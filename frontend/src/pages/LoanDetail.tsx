@@ -14,8 +14,8 @@ const message = (e: unknown) => (e instanceof ApiError ? e.message : "Something 
 
 function Stat({ label, value, tone }: { label: string; value: string; tone?: "bad" }) {
   return (
-    <div className="glass rounded-2xl p-4">
-      <p className="text-xs uppercase tracking-wide text-dim">{label}</p>
+    <div className="surface rounded-2xl p-4">
+      <p className="text-xs font-medium text-dim">{label}</p>
       <p className={`mt-1 text-lg num ${tone === "bad" ? "text-danger" : ""}`}>{value}</p>
     </div>
   );
@@ -108,14 +108,14 @@ export default function LoanDetail() {
       )}
 
       {loan.risk && loan.risk.triggers.length > 0 && (
-        <div className="glass mt-6 rounded-2xl p-5">
+        <div className="surface mt-6 rounded-2xl p-5">
           <h2 className="font-semibold">Why this loan is flagged</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{loan.risk.triggers.map((t) => <li key={t}>{t}</li>)}</ul>
           <p className="mt-3 text-xs text-dim">{loan.risk.disclaimer}</p>
         </div>
       )}
 
-      <div className="glass mt-6 rounded-2xl p-6">
+      <div className="surface mt-6 rounded-2xl p-6">
         <h2 className="font-semibold">Payments</h2>
         {canPay ? (
           <form onSubmit={(e) => void addPayment(e)} className="mt-4 grid gap-4 sm:grid-cols-4">
@@ -154,7 +154,7 @@ export default function LoanDetail() {
         )}
       </div>
 
-      <div className="glass mt-6 rounded-2xl p-6">
+      <div className="surface mt-6 rounded-2xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold">Schedule</h2>
           <button className="btn btn-ghost" disabled={busy}
@@ -169,7 +169,7 @@ export default function LoanDetail() {
         </p>
       </div>
 
-      <div className="glass mt-6 rounded-2xl p-6">
+      <div className="surface mt-6 rounded-2xl p-6">
         <h2 className="font-semibold">Notes and status</h2>
         <label htmlFor="loan-notes" className="sr-only">Notes</label>
         <textarea id="loan-notes" className="field mt-3 min-h-24" maxLength={5000}

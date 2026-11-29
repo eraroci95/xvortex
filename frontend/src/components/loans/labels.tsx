@@ -15,8 +15,8 @@ const STATUS_LABEL: Record<LoanStatus, string> = { active: "Active", repaid: "Re
 
 // Colour is never the only signal: each badge also carries its text.
 const TONE = {
-  good: "border-cyan/40 text-cyan",
-  warn: "border-amber-500/50 text-amber-500",
+  good: "border-good/40 text-good",
+  warn: "border-sand/50 text-sand",
   bad: "border-danger/50 text-danger",
   muted: "border-line/30 text-dim",
 } as const;

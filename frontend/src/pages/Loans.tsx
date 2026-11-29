@@ -31,7 +31,7 @@ export default function Loans() {
       <div role="tablist" aria-label="Loan view" className="mt-5 flex gap-1 border-b border-line/20">
         {VIEWS.map((v) => (
           <button key={v.id} role="tab" aria-selected={view === v.id} onClick={() => setView(v.id)}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm ${view === v.id ? "border-cyan text-fg" : "border-transparent text-dim hover:text-fg"}`}>
+            className={`-mb-px border-b-2 px-3 py-2 text-sm ${view === v.id ? "border-accent text-fg" : "border-transparent text-dim hover:text-fg"}`}>
             {v.label}
           </button>
         ))}
@@ -40,16 +40,16 @@ export default function Loans() {
       {error && <p role="alert" className="mt-6 text-sm text-danger">{error}</p>}
       {loading && !data && <p className="mt-6 text-sm text-dim" role="status">Loading loans…</p>}
       {data && data.length === 0 && (
-        <div className="glass mt-6 rounded-2xl p-6 text-sm text-dim">
+        <div className="surface mt-6 rounded-2xl p-6 text-sm text-dim">
           {view === "active"
-            ? <>No active loans yet. <Link to="/loans/new" className="text-cyan underline">Add your first loan</Link>; you will need a borrower first.</>
+            ? <>No active loans yet. <Link to="/loans/new" className="text-accent underline">Add your first loan</Link>; you will need a borrower first.</>
             : "Nothing here."}
         </div>
       )}
       {data && data.length > 0 && (
-        <div className="glass mt-6 overflow-x-auto rounded-2xl p-2">
+        <div className="surface mt-6 overflow-x-auto rounded-2xl p-2">
           <table className="w-full min-w-[46rem] text-left text-sm">
-            <thead className="text-xs uppercase tracking-wide text-dim">
+            <thead className="text-xs font-medium text-dim">
               <tr>
                 <th className="px-3 py-2 font-medium">Borrower</th>
                 <th className="px-3 py-2 text-right font-medium">Principal</th>
@@ -63,7 +63,7 @@ export default function Loans() {
               {data.map((l) => (
                 <tr key={l.id} className="border-t border-line/15 hover:bg-line/5">
                   <td className="px-3 py-3">
-                    <Link to={`/loans/${l.id}`} className="font-medium text-cyan hover:underline">{l.borrower_name}</Link>
+                    <Link to={`/loans/${l.id}`} className="font-medium text-accent hover:underline">{l.borrower_name}</Link>
                     <div className="text-xs text-dim">{formatDate(l.start_date, "UTC")} to {formatDate(l.maturity_date, "UTC")}</div>
                   </td>
                   <td className="px-3 py-3 text-right num">{formatMoney(l.principal, l.currency)}</td>

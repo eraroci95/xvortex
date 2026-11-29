@@ -4,7 +4,7 @@ import { Empty, Unavailable, WidgetFrame } from "./WidgetFrame";
 
 export function MarketWidget({ data }: { data: DashboardSummary }) {
   return (
-    <WidgetFrame title="Market watch" aside={<Link className="text-sm text-cyan hover:underline" to="/market">Open market</Link>}>
+    <WidgetFrame title="Market watch" aside={<Link className="text-sm text-accent hover:underline" to="/market">Open market</Link>}>
       {data.watchlists.length === 0 ? (
         <Empty>No watchlists yet. Create one in Market to track instruments.</Empty>
       ) : (

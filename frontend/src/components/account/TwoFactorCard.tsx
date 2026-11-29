@@ -77,9 +77,9 @@ export function TwoFactorCard() {
   const enabled = user?.totp_enabled ?? false;
 
   return (
-    <div className="glass mt-6 w-full max-w-md rounded-2xl p-6">
+    <div className="surface mt-6 w-full max-w-md rounded-2xl p-6">
       <h2 className="flex items-center gap-2 font-semibold">
-        <ShieldCheck className="h-4 w-4 text-cyan" aria-hidden />Two-factor sign-in
+        <ShieldCheck className="h-4 w-4 text-accent" aria-hidden />Two-factor sign-in
       </h2>
 
       {stage.name === "codes" && (
@@ -134,7 +134,7 @@ export function TwoFactorCard() {
 
       {stage.name === "idle" && enabled && (
         <form className="mt-3" onSubmit={(e) => void disable(e)}>
-          <p role="status" className="text-sm text-cyan">Two-factor sign-in is on.</p>
+          <p role="status" className="text-sm text-accent">Two-factor sign-in is on.</p>
           <p className="mt-2 text-sm text-dim">To turn it off, enter your password and a current code (or a recovery code).</p>
           <Field className="mt-4" label="Password" type="password" autoComplete="current-password" required
             value={password} onChange={(e) => setPassword(e.target.value)} />

@@ -30,7 +30,7 @@ export default function CommandCenter() {
   const error = summary.error ?? layout.error;
   if (error && !summary.data) {
     return (
-      <div role="alert" className="glass max-w-lg rounded-2xl p-6">
+      <div role="alert" className="surface max-w-lg rounded-2xl p-6">
         <p className="font-medium">The dashboard could not load.</p>
         <p className="mt-1 text-sm text-dim">{error}</p>
         <button className="btn btn-ghost mt-4" onClick={() => { summary.reload(); layout.reload(); }}>Try again</button>
@@ -40,7 +40,7 @@ export default function CommandCenter() {
   if (!summary.data || !widgets) {
     return (
       <div className="flex justify-center py-20" role="status" aria-label="Loading dashboard">
-        <Loader2 className="h-6 w-6 animate-spin text-cyan" />
+        <Loader2 className="h-6 w-6 animate-spin text-accent" />
       </div>
     );
   }
@@ -69,7 +69,7 @@ export default function CommandCenter() {
       {saveError && <p role="alert" className="mb-3 text-sm text-danger">{saveError}</p>}
       {editing && <CustomizePanel widgets={widgets} onChange={setWidgets} />}
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid gap-5 xl:grid-cols-2">
         {widgets.filter((w) => w.visible).map((w) => {
           const { Component } = WIDGETS[w.id];
           return <Component key={w.id} data={summary.data!} />;

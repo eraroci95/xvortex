@@ -111,7 +111,7 @@ export function PriceChart({ data, currencyHint }: { data: DailyPrices; currency
       {asTable ? (
         <div className="mt-3 max-h-80 overflow-auto">
           <table className="w-full text-left text-sm">
-            <thead className="sticky top-0 bg-panel text-xs uppercase tracking-wide text-dim">
+            <thead className="sticky top-0 bg-panel text-xs font-medium text-dim">
               <tr><th className="py-1 pr-3">Date</th><th className="pr-3 text-right">Open</th><th className="pr-3 text-right">High</th>
                 <th className="pr-3 text-right">Low</th><th className="pr-3 text-right">Close</th><th className="pr-3 text-right">20-day</th>
                 <th className="pr-3 text-right">50-day</th><th className="text-right">RSI</th></tr>

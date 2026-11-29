@@ -6,8 +6,18 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: c("ink"), panel: c("panel"), fg: c("fg"), dim: c("dim"),
-        cyan: c("cyan"), azure: c("azure"), violet: c("violet"), danger: c("danger"), line: c("line"),
+        ink: c("ink"), panel: c("panel"), fg: c("fg"), dim: c("dim"), line: c("line"),
+        // accent: links, the active page, primary buttons. sea, violet and sand are data colours;
+        // danger and good only ever mean "needs attention" and "fine".
+        accent: c("accent"), onaccent: c("on-accent"),
+        sea: c("sea"), violet: c("violet"), sand: c("sand"),
+        danger: c("danger"), good: c("good"),
+      },
+      // One radius scale with a hierarchy: panels 14px, controls 10px, small items 8px.
+      borderRadius: {
+        lg: "0.5rem",
+        xl: "0.625rem",
+        "2xl": "0.875rem",
       },
       fontFamily: {
         sans: ["Sora Variable", "Sora", "system-ui", "sans-serif"],

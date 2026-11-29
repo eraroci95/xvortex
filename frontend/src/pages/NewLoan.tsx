@@ -74,13 +74,13 @@ export default function NewLoan() {
 
       {loadError && <p role="alert" className="mt-4 text-sm text-danger">{loadError}</p>}
       {borrowers && borrowers.length === 0 && (
-        <p className="glass mt-6 rounded-2xl p-6 text-sm">
-          You need a borrower first. <Link to="/loans/borrowers" className="text-cyan underline">Add one</Link>, then come back.
+        <p className="surface mt-6 rounded-2xl p-6 text-sm">
+          You need a borrower first. <Link to="/loans/borrowers" className="text-accent underline">Add one</Link>, then come back.
         </p>
       )}
 
       {borrowers && borrowers.length > 0 && (
-        <form onSubmit={(e) => void save(e)} className="glass mt-6 rounded-2xl p-6">
+        <form onSubmit={(e) => void save(e)} className="surface mt-6 rounded-2xl p-6">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="borrower" className="mb-1.5 block text-sm font-medium">Borrower</label>
@@ -127,9 +127,9 @@ export default function NewLoan() {
       )}
 
       {preview && (
-        <div className="glass mt-6 rounded-2xl p-6" aria-live="polite">
+        <div className="surface mt-6 rounded-2xl p-6" aria-live="polite">
           <h2 className="font-semibold">Repayment schedule</h2>
-          {!previewIsCurrent && <p className="mt-1 text-sm text-amber-500">The form changed since this preview. Preview again before saving.</p>}
+          {!previewIsCurrent && <p className="mt-1 text-sm text-sand">The form changed since this preview. Preview again before saving.</p>}
           <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
             <div><dt className="text-dim">Principal</dt><dd className="num">{formatMoney(preview.total_principal, currency)}</dd></div>
             <div><dt className="text-dim">Total interest</dt><dd className="num">{formatMoney(preview.total_interest, currency)}</dd></div>

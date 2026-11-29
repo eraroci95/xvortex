@@ -6,7 +6,7 @@ export function ScheduleTable({ rows, currency, showProgress }: { rows: Installm
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[34rem] text-left text-sm">
-        <thead className="text-xs uppercase tracking-wide text-dim">
+        <thead className="text-xs font-medium text-dim">
           <tr>
             <th className="py-2 pr-3 font-medium">#</th>
             <th className="py-2 pr-3 font-medium">Due</th>

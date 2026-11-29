@@ -104,7 +104,7 @@ export default function Account() {
         </p>
       )}
 
-      <form onSubmit={(e) => void submit(e)} className="glass mt-6 w-full max-w-md rounded-2xl p-6">
+      <form onSubmit={(e) => void submit(e)} className="surface mt-6 w-full max-w-md rounded-2xl p-6">
         <h2 className="font-semibold">Change password</h2>
         <p className="mt-1 text-sm text-dim">You stay signed in here. Every other device is signed out.</p>
         <Field className="mt-5" label="Current password" type="password" autoComplete="current-password" required
@@ -115,7 +115,7 @@ export default function Account() {
         <Field className="mt-4" label="Repeat new password" type="password" autoComplete="new-password" required
           value={repeat} onChange={(e) => setRepeat(e.target.value)} />
         {error && <p role="alert" className="mt-4 text-sm text-danger">{error}</p>}
-        {done && <p role="status" className="mt-4 text-sm text-cyan">Password changed. Other devices were signed out.</p>}
+        {done && <p role="status" className="mt-4 text-sm text-accent">Password changed. Other devices were signed out.</p>}
         <button className="btn btn-primary mt-6 w-full" disabled={busy || !current || !next || !repeat}>
           {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
           {busy ? "Saving" : "Change password"}
@@ -124,7 +124,7 @@ export default function Account() {
 
       <TwoFactorCard />
 
-      <div className="glass mt-6 w-full max-w-md rounded-2xl p-6">
+      <div className="surface mt-6 w-full max-w-md rounded-2xl p-6">
         <h2 className="font-semibold">Back up your data</h2>
         <p className="mt-1 text-sm text-dim">
           Saves a file with all your borrowers, loans, payments, watchlists and practice accounts. It never contains
@@ -137,7 +137,7 @@ export default function Account() {
         </button>
       </div>
 
-      <div className="glass mt-6 w-full max-w-md rounded-2xl p-6">
+      <div className="surface mt-6 w-full max-w-md rounded-2xl p-6">
         <h2 className="font-semibold">Restore from a backup</h2>
         <p className="mt-1 text-sm text-dim">
           Choose a backup file made here. It is added to this account with new ids. If you already have data, tick the
@@ -148,7 +148,7 @@ export default function Account() {
           <span>Replace my current data (deletes it first)</span>
         </label>
         {restoreError && <p role="alert" className="mt-4 text-sm text-danger">{restoreError}</p>}
-        {restoreDone && <p role="status" className="mt-4 text-sm text-cyan">{restoreDone}</p>}
+        {restoreDone && <p role="status" className="mt-4 text-sm text-accent">{restoreDone}</p>}
         <input ref={fileInput} type="file" accept="application/json,.json" className="sr-only" aria-label="Backup file"
           onChange={(e) => { const f = e.target.files?.[0]; if (f) void restore(f); }} />
         <button className="btn btn-ghost mt-4" disabled={restoring} onClick={() => fileInput.current?.click()}>

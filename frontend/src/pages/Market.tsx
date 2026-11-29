@@ -13,7 +13,7 @@ function Change({ pct }: { pct: string | null }) {
   if (pct === null) return <span className="text-dim">—</span>;
   const n = Number(pct);
   // The sign and the arrow carry the direction, not only the colour.
-  return <span className={`num ${n < 0 ? "text-danger" : n > 0 ? "text-cyan" : "text-dim"}`}>{n > 0 ? "▲ +" : n < 0 ? "▼ " : ""}{pct}%</span>;
+  return <span className={`num ${n < 0 ? "text-danger" : n > 0 ? "text-accent" : "text-dim"}`}>{n > 0 ? "▲ +" : n < 0 ? "▼ " : ""}{pct}%</span>;
 }
 
 function Prices({ symbol, onSettled }: { symbol: string; onSettled: () => void }) {
@@ -37,7 +37,7 @@ function Prices({ symbol, onSettled }: { symbol: string; onSettled: () => void }
   useEffect(() => { setData(null); void load(false); }, [load]);
 
   return (
-    <div className="glass mt-6 rounded-2xl p-6">
+    <div className="surface mt-6 rounded-2xl p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">{symbol}</h2>
         <button className="btn btn-ghost" disabled={busy} onClick={() => void load(true)}>
@@ -52,7 +52,7 @@ function Prices({ symbol, onSettled }: { symbol: string; onSettled: () => void }
             {data.source} · latest close {formatDate(data.bars[data.bars.length - 1].date, "UTC")} · saved {formatDateTime(data.fetched_at)}
             {data.stale ? " · out of date" : ""}
           </p>
-          {data.warning && <p role="status" className="mt-2 text-sm text-amber-500">{data.warning}</p>}
+          {data.warning && <p role="status" className="mt-2 text-sm text-sand">{data.warning}</p>}
           <div className="mt-4"><PriceChart data={data} /></div>
           <p className="mt-3 text-xs text-dim">{data.note}</p>
         </>
@@ -100,7 +100,7 @@ export default function Market() {
           : "No price provider key is configured, so watchlists work but prices are unavailable. Nothing is estimated."}
       </p>
 
-      <form onSubmit={(e) => void createList(e)} className="glass mt-6 flex flex-wrap items-end gap-3 rounded-2xl p-5">
+      <form onSubmit={(e) => void createList(e)} className="surface mt-6 flex flex-wrap items-end gap-3 rounded-2xl p-5">
         <Field className="min-w-60 flex-1" label="New watchlist" required maxLength={100} value={newName} onChange={(e) => setNewName(e.target.value)} />
         <button className="btn btn-primary" disabled={busy || !newName.trim()}>Create</button>
       </form>
@@ -111,7 +111,7 @@ export default function Market() {
       {lists && lists.length === 0 && <p className="mt-4 text-sm text-dim">No watchlists yet.</p>}
 
       {lists?.map((w) => (
-        <div key={w.id} className="glass mt-6 rounded-2xl p-5">
+        <div key={w.id} className="surface mt-6 rounded-2xl p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-semibold">{w.name}</h2>
             <div className="flex gap-2">
@@ -131,7 +131,7 @@ export default function Market() {
           {w.instruments.length > 0 && (
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[30rem] text-left text-sm">
-                <thead className="text-xs uppercase tracking-wide text-dim">
+                <thead className="text-xs font-medium text-dim">
                   <tr><th className="py-2 pr-3 font-medium">Symbol</th><th className="py-2 pr-3 text-right font-medium">Last close</th>
                     <th className="py-2 pr-3 text-right font-medium">Change</th><th className="py-2 pr-3 font-medium">As of</th><th /></tr>
                 </thead>
@@ -139,7 +139,7 @@ export default function Market() {
                   {w.instruments.map((i) => (
                     <tr key={i.symbol} className="border-t border-line/15">
                       <td className="py-2 pr-3">
-                        <button className={`font-medium hover:underline ${selected === i.symbol ? "text-fg" : "text-cyan"}`}
+                        <button className={`font-medium hover:underline ${selected === i.symbol ? "text-fg" : "text-accent"}`}
                           aria-pressed={selected === i.symbol} onClick={() => setSelected(i.symbol)}>{i.symbol}</button>
                         {i.name && <div className="text-xs text-dim">{i.name}</div>}
                       </td>

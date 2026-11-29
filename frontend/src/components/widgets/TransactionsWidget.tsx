@@ -8,7 +8,7 @@ export function TransactionsWidget({ data }: { data: DashboardSummary }) {
       {data.transactions.length === 0 ? (
         <Empty>Nothing yet. Loan payments and simulated trades will be listed here.</Empty>
       ) : (
-        <ul className="divide-y divide-white/5">
+        <ul className="divide-y divide-line/15">
           {data.transactions.map((t, i) => (
             <li key={`${t.occurred_at}-${i}`} className="flex items-center justify-between gap-3 py-2 text-sm">
               <div className="min-w-0">

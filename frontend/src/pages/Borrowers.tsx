@@ -84,7 +84,7 @@ export default function Borrowers() {
       </Link>
       <h1 className="mt-2 text-2xl font-semibold">Borrowers</h1>
 
-      <div className="glass mt-6 rounded-2xl p-6">
+      <div className="surface mt-6 rounded-2xl p-6">
         <h2 className="mb-4 font-semibold">Add a borrower</h2>
         <BorrowerForm submitLabel="Add borrower" onSubmit={add} />
       </div>
@@ -100,7 +100,7 @@ export default function Borrowers() {
 
       <ul className="mt-4 space-y-3">
         {data?.map((b) => (
-          <li key={b.id} className="glass rounded-2xl p-5">
+          <li key={b.id} className="surface rounded-2xl p-5">
             {editing === b.id ? (
               <BorrowerForm initial={b} submitLabel="Save"
                 onSubmit={(v) => patch(b.id, v)} onCancel={() => setEditing(null)} />

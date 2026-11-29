@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
+import { BottomNav } from "./BottomNav";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 
@@ -19,7 +20,7 @@ export function AppShell() {
   }, [collapsed]);
 
   return (
-    <div className="flex h-full gap-3 p-3 print:block print:h-auto print:p-0">
+    <div className="flex h-full print:block print:h-auto">
       <div className="hidden lg:block print:hidden">
         <Sidebar collapsed={collapsed} onToggleCollapsed={() => setCollapsed((c) => !c)} />
       </div>
@@ -27,9 +28,9 @@ export function AppShell() {
       <AnimatePresence>
         {drawer && (
           <>
-            <motion.div className="fixed inset-0 z-30 bg-black/60 lg:hidden" onClick={() => setDrawer(false)}
+            <motion.div className="fixed inset-0 z-40 bg-black/60 lg:hidden" onClick={() => setDrawer(false)}
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
-            <motion.div className="fixed inset-y-3 left-3 z-40 lg:hidden"
+            <motion.div className="fixed inset-y-0 left-0 z-50 lg:hidden"
               initial={{ x: -300 }} animate={{ x: 0 }} exit={{ x: -300 }} transition={{ type: "tween", duration: 0.2 }}>
               <Sidebar mobile collapsed={false} onToggleCollapsed={() => undefined} onNavigate={() => setDrawer(false)} />
             </motion.div>
@@ -37,12 +38,16 @@ export function AppShell() {
         )}
       </AnimatePresence>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-3 print:block">
-        <div className="print:hidden"><Topbar onOpenMenu={() => setDrawer(true)} /></div>
-        <main className="min-h-0 flex-1 overflow-y-auto rounded-2xl p-1 sm:p-3 print:overflow-visible print:p-0">
-          <Outlet />
+      <div className="flex min-w-0 flex-1 flex-col print:block">
+        <div className="print:hidden"><Topbar /></div>
+        <main className="min-h-0 flex-1 overflow-y-auto px-4 pb-24 pt-5 sm:px-8 sm:pt-7 lg:pb-10 print:overflow-visible print:p-0">
+          <div className="mx-auto w-full max-w-[80rem]">
+            <Outlet />
+          </div>
         </main>
       </div>
+
+      <BottomNav onMore={() => setDrawer(true)} />
     </div>
   );
 }

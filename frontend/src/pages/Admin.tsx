@@ -77,9 +77,9 @@ export default function Admin() {
     <section>
       <h1 className="text-2xl font-semibold">Users</h1>
       {error && <p role="alert" className="mt-4 text-sm text-danger">{error}</p>}
-      {notice && <p role="status" className="mt-4 text-sm text-cyan">{notice}</p>}
+      {notice && <p role="status" className="mt-4 text-sm text-accent">{notice}</p>}
       <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_22rem]">
-        <div className="glass overflow-x-auto rounded-2xl">
+        <div className="surface overflow-x-auto rounded-2xl">
           <table className="w-full text-left text-sm">
             <thead className="text-dim">
               <tr><th className="p-4 font-medium">Name</th><th className="p-4 font-medium">Email</th>
@@ -87,7 +87,7 @@ export default function Admin() {
             </thead>
             <tbody>
               {users.map((u) => (
-                <tr key={u.id} className="border-t border-white/5">
+                <tr key={u.id} className="border-t border-line/15">
                   <td className="p-4">{u.display_name}</td>
                   <td className="p-4">{u.email}</td>
                   <td className="p-4">{u.is_admin ? "Administrator" : "Member"}{!u.is_active && " (inactive)"}</td>
@@ -111,7 +111,7 @@ export default function Admin() {
 
         <div className="space-y-6">
         {resetFor && (
-          <form onSubmit={(e) => void submitReset(e)} className="glass h-fit rounded-2xl p-5">
+          <form onSubmit={(e) => void submitReset(e)} className="surface h-fit rounded-2xl p-5">
             <h2 className="font-semibold">Reset password</h2>
             <p className="mt-1 text-sm text-dim">{resetFor.display_name} ({resetFor.email}) will be signed out everywhere.</p>
             <Field className="mt-4" label="New password" type={reveal ? "text" : "password"} required
@@ -139,7 +139,7 @@ export default function Admin() {
           </form>
         )}
 
-        <form onSubmit={create} className="glass h-fit rounded-2xl p-5">
+        <form onSubmit={create} className="surface h-fit rounded-2xl p-5">
           <h2 className="font-semibold">Add a user</h2>
           <Field className="mt-4" label="Name" required value={form.display_name}
             onChange={(e) => setForm({ ...form, display_name: e.target.value })} />

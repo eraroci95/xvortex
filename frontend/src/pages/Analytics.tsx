@@ -19,7 +19,7 @@ const EXPORTS = [
 function Stat({ label, value, tone }: { label: string; value: string; tone?: "bad" }) {
   return (
     <div className="rounded-xl border border-line/15 p-3">
-      <p className="text-xs uppercase tracking-wide text-dim">{label}</p>
+      <p className="text-xs font-medium text-dim">{label}</p>
       <p className={`mt-1 text-lg num ${tone === "bad" ? "text-danger" : ""}`}>{value}</p>
     </div>
   );
@@ -74,10 +74,10 @@ export default function Analytics() {
       </div>
       {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
       {(loans.error || flow.error || paper.error) && <p role="alert" className="mt-3 text-sm text-danger">{loans.error ?? flow.error ?? paper.error}</p>}
-      {empty && <p className="glass mt-6 rounded-2xl p-6 text-sm text-dim">Nothing to report yet. Add loans in Loans or a practice account in Paper Trading.</p>}
+      {empty && <p className="surface mt-6 rounded-2xl p-6 text-sm text-dim">Nothing to report yet. Add loans in Loans or a practice account in Paper Trading.</p>}
 
       {loans.data?.currencies.map((c) => (
-        <div key={c.currency} className="glass mt-6 rounded-2xl p-6">
+        <div key={c.currency} className="surface mt-6 rounded-2xl p-6">
           <h2 className="text-lg font-semibold">Loans in {c.currency}</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Stat label="Lent (open loans)" value={formatMoney(c.totals.total_lent, c.currency)} />
@@ -92,7 +92,7 @@ export default function Analytics() {
           </p>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[36rem] text-left text-sm">
-              <thead className="text-xs uppercase tracking-wide text-dim">
+              <thead className="text-xs font-medium text-dim">
                 <tr><th className="py-2 pr-3 font-medium">Borrower</th><th className="py-2 pr-3 text-right font-medium">Outstanding</th>
                   <th className="py-2 pr-3 text-right font-medium">Overdue</th><th className="py-2 pr-3 font-medium">Next payment</th>
                   <th className="py-2 font-medium">Risk</th></tr>
@@ -100,7 +100,7 @@ export default function Analytics() {
               <tbody>
                 {c.loans.map((l) => (
                   <tr key={l.id} className="border-t border-line/15">
-                    <td className="py-2 pr-3"><Link to={`/loans/${l.id}`} className="text-cyan hover:underline">{l.borrower_name}</Link></td>
+                    <td className="py-2 pr-3"><Link to={`/loans/${l.id}`} className="text-accent hover:underline">{l.borrower_name}</Link></td>
                     <td className="py-2 pr-3 text-right num">{formatMoney(l.outstanding_principal, c.currency)}</td>
                     <td className={`py-2 pr-3 text-right num ${Number(l.overdue_amount) > 0 ? "text-danger" : ""}`}>{formatMoney(l.overdue_amount, c.currency)}</td>
                     <td className="py-2 pr-3">{l.next_due_date && l.next_due_amount ? <><span className="num">{formatMoney(l.next_due_amount, c.currency)}</span> <span className="text-dim">{formatDate(l.next_due_date, "UTC")}</span></> : "—"}</td>
@@ -114,7 +114,7 @@ export default function Analytics() {
       ))}
 
       {flow.data?.currencies.map((c) => (
-        <div key={c.currency} className="glass mt-6 rounded-2xl p-6">
+        <div key={c.currency} className="surface mt-6 rounded-2xl p-6">
           <h2 className="text-lg font-semibold">Cash flow in {c.currency}</h2>
           <p className="mt-1 text-sm text-dim">Payments received over the past 12 months, and what is still owed on open loans by due month over the next 12. Installments already past due are shown as overdue, not in a past month.</p>
           <div className="mt-4"><CashFlowChart data={c} currentMonth={currentMonth} /></div>
@@ -122,14 +122,14 @@ export default function Analytics() {
       ))}
 
       {paper.data && paper.data.length > 0 && (
-        <div className="glass mt-6 rounded-2xl p-6">
+        <div className="surface mt-6 rounded-2xl p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold">Paper trading</h2>
             <span className="rounded-full border border-violet/40 px-2 py-0.5 text-xs text-violet">Simulated</span>
           </div>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[34rem] text-left text-sm">
-              <thead className="text-xs uppercase tracking-wide text-dim">
+              <thead className="text-xs font-medium text-dim">
                 <tr><th className="py-2 pr-3 font-medium">Account</th><th className="py-2 pr-3 text-right font-medium">Cash</th>
                   <th className="py-2 pr-3 text-right font-medium">Total value</th><th className="py-2 pr-3 text-right font-medium">Unrealized</th>
                   <th className="py-2 text-right font-medium">Realized</th></tr>

@@ -12,13 +12,13 @@ const message = (e: unknown) => (e instanceof ApiError ? e.message : "Something 
 function Pnl({ value, currency }: { value: string | null; currency: string }) {
   if (value === null) return <span className="text-dim">—</span>;
   const n = Number(value);
-  return <span className={`num ${isNegative(value) ? "text-danger" : n > 0 ? "text-cyan" : ""}`}>{n > 0 ? "+" : ""}{formatMoney(value, currency)}</span>;
+  return <span className={`num ${isNegative(value) ? "text-danger" : n > 0 ? "text-accent" : ""}`}>{n > 0 ? "+" : ""}{formatMoney(value, currency)}</span>;
 }
 
 function Stat({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="rounded-xl border border-line/15 p-3">
-      <p className="text-xs uppercase tracking-wide text-dim">{label}</p>
+      <p className="text-xs font-medium text-dim">{label}</p>
       <p className="mt-1 text-lg num">{children}</p>
     </div>
   );
@@ -84,7 +84,7 @@ function Account({ account, symbols, onChange, onDeleted }: {
   }
 
   return (
-    <div className="glass mt-6 rounded-2xl p-6">
+    <div className="surface mt-6 rounded-2xl p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">{account.name} <span className="text-sm font-normal text-dim">{cur}</span></h2>
         <span className="rounded-full border border-violet/40 px-2 py-0.5 text-xs text-violet">Simulated</span>
@@ -97,7 +97,7 @@ function Account({ account, symbols, onChange, onDeleted }: {
         <Stat label="Realized"><Pnl value={account.realized_pnl} currency={cur} /></Stat>
       </div>
       {account.valuation_status !== "end_of_day" && (
-        <p className="mt-3 text-sm text-amber-500">
+        <p className="mt-3 text-sm text-sand">
           Some positions have no saved price, so totals are not shown. Load them in <Link to="/market" className="underline">Market</Link>.
         </p>
       )}
@@ -106,7 +106,7 @@ function Account({ account, symbols, onChange, onDeleted }: {
         onChange(r.account);
         setNote(`${r.trade.side === "buy" ? "Bought" : "Sold"} ${Number(r.trade.quantity)} ${r.trade.symbol} at ${r.trade.price}, the close of ${formatDate(r.price_date, "UTC")}. Simulated.`);
       }} />
-      {note && <p role="status" className="mt-3 text-sm text-cyan">{note}</p>}
+      {note && <p role="status" className="mt-3 text-sm text-accent">{note}</p>}
       <p className="mt-2 text-xs text-dim">
         Orders are simulated market orders filled at the latest saved end-of-day close, with no fees. Only symbols on a
         watchlist can be traded, and you cannot spend more cash than you have or sell more than you hold. Cash and prices are
@@ -117,7 +117,7 @@ function Account({ account, symbols, onChange, onDeleted }: {
       {account.positions.length === 0 ? <p className="mt-2 text-sm text-dim">No open positions.</p> : (
         <div className="mt-2 overflow-x-auto">
           <table className="w-full min-w-[40rem] text-left text-sm">
-            <thead className="text-xs uppercase tracking-wide text-dim">
+            <thead className="text-xs font-medium text-dim">
               <tr><th className="py-2 pr-3 font-medium">Symbol</th><th className="py-2 pr-3 text-right font-medium">Quantity</th>
                 <th className="py-2 pr-3 text-right font-medium">Avg entry</th><th className="py-2 pr-3 text-right font-medium">Last close</th>
                 <th className="py-2 pr-3 text-right font-medium">Value</th><th className="py-2 text-right font-medium">Unrealized</th></tr>
@@ -145,7 +145,7 @@ function Account({ account, symbols, onChange, onDeleted }: {
       {account.trades.length === 0 ? <p className="mt-2 text-sm text-dim">No trades yet.</p> : (
         <div className="mt-2 overflow-x-auto">
           <table className="w-full min-w-[34rem] text-left text-sm">
-            <thead className="text-xs uppercase tracking-wide text-dim">
+            <thead className="text-xs font-medium text-dim">
               <tr><th className="py-2 pr-3 font-medium">When</th><th className="py-2 pr-3 font-medium">Trade</th>
                 <th className="py-2 pr-3 text-right font-medium">Price</th><th className="py-2 pr-3 text-right font-medium">Amount</th>
                 <th className="py-2 text-right font-medium">Realized</th></tr>
@@ -203,7 +203,7 @@ export default function Paper() {
       <h1 className="text-2xl font-semibold">Paper trading</h1>
       <p className="mt-1 text-sm text-dim">Practise with virtual cash. Everything here is simulated: no real order is ever placed and no real money moves.</p>
 
-      <form onSubmit={(e) => void create(e)} className="glass mt-6 grid items-end gap-4 rounded-2xl p-5 sm:grid-cols-4">
+      <form onSubmit={(e) => void create(e)} className="surface mt-6 grid items-end gap-4 rounded-2xl p-5 sm:grid-cols-4">
         <Field label="New account" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
         <Field label="Virtual starting cash" required inputMode="decimal" pattern="[0-9]+([.][0-9]{1,2})?" value={cash} onChange={(e) => setCash(e.target.value)} />
         <Field label="Currency" required maxLength={3} minLength={3} pattern="[A-Za-z]{3}" value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase())} />
@@ -215,7 +215,7 @@ export default function Paper() {
       {loading && !accounts && <p className="mt-4 text-sm text-dim" role="status">Loading…</p>}
       {accounts && accounts.length === 0 && <p className="mt-4 text-sm text-dim">No accounts yet.</p>}
       {symbols.length === 0 && accounts && accounts.length > 0 && (
-        <p className="mt-4 text-sm text-dim">Add symbols to a watchlist in <Link to="/market" className="text-cyan underline">Market</Link> to trade them.</p>
+        <p className="mt-4 text-sm text-dim">Add symbols to a watchlist in <Link to="/market" className="text-accent underline">Market</Link> to trade them.</p>
       )}
 
       {accounts?.map((a) => (

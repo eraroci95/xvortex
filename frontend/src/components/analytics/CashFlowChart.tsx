@@ -47,7 +47,7 @@ export function CashFlowChart({ data, currentMonth }: { data: CashFlowCurrency; 
       {asTable ? (
         <div className="mt-3 max-h-80 overflow-auto">
           <table className="w-full text-left text-sm">
-            <thead className="sticky top-0 bg-panel text-xs uppercase tracking-wide text-dim">
+            <thead className="sticky top-0 bg-panel text-xs font-medium text-dim">
               <tr><th className="py-1 pr-3">Month</th><th className="pr-3 text-right">Received</th><th className="text-right">Still owed</th></tr>
             </thead>
             <tbody>

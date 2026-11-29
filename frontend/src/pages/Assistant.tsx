@@ -74,7 +74,7 @@ export default function Assistant() {
 
       {statusError && <p role="alert" className="mt-4 text-sm text-danger">{statusError}</p>}
       {status && !status.enabled && (
-        <div className="glass mt-6 rounded-2xl p-6 text-sm">
+        <div className="surface mt-6 rounded-2xl p-6 text-sm">
           <p className="font-medium">The assistant is turned off.</p>
           <p className="mt-2 text-dim">
             It uses the Anthropic API with your own key. Add <code>ANTHROPIC_API_KEY=...</code> to <code>backend\.env</code> and restart the backend
@@ -85,7 +85,7 @@ export default function Assistant() {
 
       {status?.enabled && (
         <>
-          <fieldset className="glass mt-6 rounded-2xl p-5">
+          <fieldset className="surface mt-6 rounded-2xl p-5">
             <legend className="px-1 text-sm font-semibold">What may it see for your next question?</legend>
             <p className="mt-1 text-xs text-dim">Nothing is shared unless you tick it. This is sent to Anthropic with each question you ask, and is not saved by this app.</p>
             <div className="mt-3 space-y-2">
@@ -104,7 +104,7 @@ export default function Assistant() {
             {preview !== null && <pre className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap rounded-xl border border-line/15 p-3 text-xs">{preview}</pre>}
           </fieldset>
 
-          <div className="glass mt-6 rounded-2xl p-5">
+          <div className="surface mt-6 rounded-2xl p-5">
             <div aria-live="polite" className="max-h-[28rem] space-y-4 overflow-y-auto pr-1">
               {turns.length === 0 && <p className="text-sm text-dim">Try: “Why is one of my loans flagged?” or “What does RSI mean on my watchlist?” Tick the matching categories first.</p>}
               {turns.map((t, i) => (
@@ -113,8 +113,8 @@ export default function Assistant() {
                     {t.role === "user" ? `You${t.scopes && t.scopes.length ? ` · shared: ${t.scopes.join(", ")}` : " · no data shared"}` : "Assistant"}
                   </p>
                   {/* Plain text only: a reply is never interpreted as HTML. */}
-                  <p className={`mt-1 inline-block max-w-[85%] whitespace-pre-wrap rounded-xl border px-3 py-2 text-left text-sm ${t.role === "user" ? "border-cyan/30" : "border-line/20"}`}>{t.content}</p>
-                  {t.truncated && <p className="text-xs text-amber-500">This answer was cut off at the length limit.</p>}
+                  <p className={`mt-1 inline-block max-w-[85%] whitespace-pre-wrap rounded-xl border px-3 py-2 text-left text-sm ${t.role === "user" ? "border-accent/30" : "border-line/20"}`}>{t.content}</p>
+                  {t.truncated && <p className="text-xs text-sand">This answer was cut off at the length limit.</p>}
                 </div>
               ))}
               {busy && <p className="text-sm text-dim" role="status"><Loader2 className="mr-1 inline h-4 w-4 animate-spin" aria-hidden />Thinking…</p>}

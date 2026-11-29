@@ -22,7 +22,7 @@ function RequireAuth() {
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center" role="status" aria-label="Loading">
-        <Loader2 className="h-6 w-6 animate-spin text-cyan" />
+        <Loader2 className="h-6 w-6 animate-spin text-accent" />
       </div>
     );
   }
