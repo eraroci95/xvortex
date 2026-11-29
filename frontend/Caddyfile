@@ -1,0 +1,30 @@
+{
+	admin off
+	auto_https off
+}
+
+# Railway sets PORT; Railway terminates HTTPS in front of this server.
+:{$PORT:8080} {
+	root * /srv
+	encode zstd gzip
+
+	header {
+		X-Frame-Options "DENY"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		# Report-Only first: it logs what it would block in the browser console without breaking the site.
+		# After a clean check (see README, Release checklist), rename this header to Content-Security-Policy.
+		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' https://api.xvortex.se; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		-Server
+	}
+
+	# Vite names built assets by content hash, so they can be cached for a year.
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	# Single-page app: any path that is not a file serves index.html (Render's rewrite /* rule).
+	try_files {path} /index.html
+	file_server
+}
